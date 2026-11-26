@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能空间组 · 设备统计在线协同登记表（最新对账可编辑版）</title>
+  <style>
+    :root {
+      --td-blue: #165dff;
+      --td-blue-hover: #0e42d2;
+      --td-blue-soft: #e8f3ff;
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #b45309;
+      --green-bg: #ecfdf5;
+      --green-text: #047857;
+      --gray-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    /* Tencent-Docs Style Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .doc-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #165dff, #0fc6c2);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .doc-title-wrap h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #a7f3d0;
+    }
+    .sync-badge.local-mode {
+      background: var(--td-blue-soft);
+      color: var(--td-blue);
+      border-color: #bfdbfe;
+    }
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .operator-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .operator-box input {
+      border: none;
+      background: transparent;
+      width: 88px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--td-blue);
+      outline: none;
+    }
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover {
+      border-color: var(--td-blue);
+      color: var(--td-blue);
+      background: #f8fbff;
+    }
+    .btn-primary {
+      background: var(--td-blue);
+      border-color: var(--td-blue);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--td-blue-hover);
+      color: #fff;
+    }
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      padding: 12px 18px 4px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-card.warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .kpi-card.warn .kpi-val {
+      color: var(--amber-text);
+    }
+    .kpi-foot {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    /* Sheet Tabs + Filter Bar */
+    .workspace {
+      margin: 8px 18px 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .sheet-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px 0;
+      overflow-x: auto;
+    }
+    .sheet-tab {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sheet-tab.active {
+      background: #fff;
+      color: var(--td-blue);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+    .filter-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fff;
+    }
+    .filter-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .search-input {
+      min-width: 240px;
+      padding: 6px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--td-blue);
+      box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.12);
+    }
+    .select-filter {
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #fff;
+    }
+    .pill-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+    .pill-btn.active {
+      background: var(--td-blue-soft);
+      border-color: var(--td-blue);
+      color: var(--td-blue);
+      font-weight: 600;
+    }
+    /* Spreadsheet Grid */
+    .table-scroll {
+      overflow: auto;
+      max-height: calc(100vh - 265px);
+      min-height: 420px;
+    }
+    table.sheet-grid {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 1180px;
+    }
+    table.sheet-grid thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      font-size: 12px;
+      text-align: left;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid #e2e8f0;
+      user-select: none;
+    }
+    table.sheet-grid tbody td {
+      border-bottom: 1px solid #eef2f6;
+      border-right: 1px solid #f1f5f9;
+      padding: 4px 6px;
+      vertical-align: middle;
+      font-size: 12.5px;
+      background: #fff;
+    }
+    table.sheet-grid tbody tr:hover td {
+      background: #f8fbff;
+    }
+    table.sheet-grid tbody tr.row-pending td {
+      background: #fffdf5;
+    }
+    table.sheet-grid tbody tr.row-edited td {
+      background: #f0fdf4;
+    }
+    .editable-head {
+      color: var(--td-blue) !important;
+      background: #eef6ff !important;
+    }
+    .cell-input, .cell-select {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-main);
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .cell-input:hover, .cell-select:hover {
+      border-color: #cbd5e1;
+      background: #fff;
+    }
+    .cell-input:focus, .cell-select:focus {
+      outline: none;
+      border-color: var(--td-blue);
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.12);
+    }
+    .cell-input.placeholder-warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .status-pill {
+      font-weight: 600;
+    }
+    .status-在用 { color: #047857; }
+    .status-闲置 { color: #64748b; }
+    .status-待核实 { color: #b45309; }
+    .status-公用 { color: #0369a1; }
+    .id-code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .cat-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .reason-badge {
+      display: inline-block;
+      font-size: 11px;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+    /* Pending & Overview Views */
+    .panel-pad {
+      padding: 16px;
+    }
+    .pending-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
+    }
+    .pending-card {
+      border: 1px solid var(--amber-border);
+      background: #fffdf7;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pending-card h4 {
+      margin: 0;
+      font-size: 13.5px;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .quick-claim-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+    }
+    .quick-claim-row input {
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+    }
+    .modal-box h3 { margin: 0 0 14px; font-size: 16px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12px; font-weight: 600; color: #475569; }
+    .form-field input, .form-field select {
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .ssr-only-hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="doc-icon">表</div>
+      <div class="doc-title-wrap">
+        <h1>
+          智能空间组 · 设备统计在线协同登记表
+          <span id="syncStatusBadge" class="sync-badge">🟢 在线协同就绪</span>
+        </h1>
+        <div class="doc-sub">
+          蓝色列头支持点击直接修改（使用人 / 存放位置 / 状态 / 配置SN / 备注），修改自动保存并支持一键导出最新 Excel
+        </div>
+      </div>
+    </div>
+    <div class="toolbar-right">
+      <div class="operator-box" title="填写您的姓名以便记录更新人">
+        <span>👤 填写人:</span>
+        <input id="operatorInput" type="text" placeholder="输入姓名..." value="" />
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">＋ 新增设备</button>
+      <button class="btn" onclick="exportExcelClient()">📥 导出已改 Excel (.xlsx)</button>
+      <a class="btn" href="./latest.xlsx" download="智能空间组_设备统计汇总表_最新.xlsx">📊 下载原始汇总表</a>
+      <button class="btn" onclick="copyWechatReceipt()">📋 复制群回执</button>
+      <button class="btn" onclick="submitCloudIssue()" title="通过 GitHub Issues 提交在线变更记录">☁️ 提交云端回执</button>
+    </div>
+  </header>
+
+  <section class="kpi-strip">
+    <div class="kpi-card">
+      <span class="kpi-label">统一台账总记录数</span>
+      <span class="kpi-val" id="kpiTotalRecords">148</span>
+      <span class="kpi-foot">去重合并 116 型号批次 · 物理单元 <b id="kpiTotalQty">148</b> 台/套/件</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">在用设备 (37.2%)</span>
+      <span class="kpi-val" id="kpiInUse" style="color:#047857">55</span>
+      <span class="kpi-foot">含最新领用显示器与 Mac mini 增量更新</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">闲置可调配</span>
+      <span class="kpi-val" id="kpiIdle">8</span>
+      <span class="kpi-foot">B1009 闲置主机 5 套 + A1042 机器人 3 台</span>
+    </div>
+    <div class="kpi-card warn">
+      <span class="kpi-label">⚠️ 待核实 / 待补保管人</span>
+      <span class="kpi-val" id="kpiPending">85</span>
+      <span class="kpi-foot">冲突 2 · 新购待入库 14 · 位置待核 14 · 公用待认领 54</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">固定主机与服务器</span>
+      <span class="kpi-val" id="kpiHosts">41</span>
+      <span class="kpi-foot">在用 33 / 闲置 5 / 待核实 3 · 本次已改 <b id="kpiEdits">0</b> 处</span>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <div class="sheet-tabs">
+      <button class="sheet-tab active" data-tab="items" onclick="switchTab('items')">📋 设备总台账 (可在线编辑)</button>
+      <button class="sheet-tab" data-tab="pending" onclick="switchTab('pending')">⚠️ 待认领与冲突核对专区</button>
+      <button class="sheet-tab" data-tab="hosts" onclick="switchTab('hosts')">🖥️ 主机使用明细</button>
+      <button class="sheet-tab" data-tab="overview" onclick="switchTab('overview')">📊 分类汇总与修改记录</button>
+    </div>
+
+    <!-- TAB 1: ALL ITEMS -->
+    <section id="tab-items">
+      <div class="filter-bar">
+        <div class="filter-left">
+          <input id="searchInput" class="search-input" type="search" placeholder="🔍 搜索编号(ZNKJ-...)、设备名称、型号、使用人、房间号(如B1002)..." oninput="renderItemsTable()" />
+          <select id="categoryFilter" class="select-filter" onchange="renderItemsTable()">
+            <option value="">全部设备类别</option>
+          </select>
+          <button class="pill-btn active" data-qf="all" onclick="setQuickFilter('all')">全部</button>
+          <button class="pill-btn" data-qf="pending" onclick="setQuickFilter('pending')">⚠️ 仅看待认领/待核实</button>
+          <button class="pill-btn" data-qf="inuse" onclick="setQuickFilter('inuse')">🟢 在用</button>
+          <button class="pill-btn" data-qf="idle" onclick="setQuickFilter('idle')">⚪ 闲置/公用</button>
+          <button class="pill-btn" data-qf="edited" onclick="setQuickFilter('edited')">✏️ 本次已修改</button>
+        </div>
+        <div style="font-size:12px;color:#64748b;">
+          当前显示 <b id="filteredCount">148</b> / <span id="totalCountSpan">148</span> 条
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="sheet-grid">
+          <thead>
+            <tr>
+              <th style="width:44px">#</th>
+              <th style="width:92px">设备编号</th>
+              <th style="width:104px">类别</th>
+              <th style="width:200px">设备名称</th>
+              <th style="width:140px">品牌 / 型号</th>
+              <th style="width:62px">数量</th>
+              <th class="editable-head" style="width:110px">✏️ 使用人</th>
+              <th class="editable-head" style="width:115px">✏️ 存放位置</th>
+              <th class="editable-head" style="width:96px">✏️ 使用状态</th>
+              <th class="editable-head" style="width:145px">✏️ 配置 / SN序列号</th>
+              <th class="editable-head" style="width:240px">✏️ 备注 / 核对说明</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTbody">
+            <!-- Pre-rendered SSR rows for immediate HTTP inspection & zero-JS readability -->
+            <tr><td>1</td><td>ZNKJ-001</td><td>视觉采集与空间定位</td><td>双目深度相机</td><td>Intel RealSense D435i</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：多视角RGB-D阵列与sim-to-real真实输入</td></tr>
+<tr><td>2</td><td>ZNKJ-002</td><td>视觉采集与空间定位</td><td>双目深度相机</td><td>Intel RealSense D435i</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：多视角RGB-D阵列与sim-to-real真实输入</td></tr>
+<tr><td>3</td><td>ZNKJ-003</td><td>视觉采集与空间定位</td><td>双目深度相机</td><td>Intel RealSense D435i</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：多视角RGB-D阵列与sim-to-real真实输入</td></tr>
+<tr><td>4</td><td>ZNKJ-004</td><td>视觉采集与空间定位</td><td>双目深度相机</td><td>Intel RealSense D435i</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：多视角RGB-D阵列与sim-to-real真实输入</td></tr>
+<tr><td>5</td><td>ZNKJ-005</td><td>视觉采集与空间定位</td><td>宽基线深度相机</td><td>Intel RealSense D455</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：房间/走廊尺度深度采集与对比验证</td></tr>
+<tr><td>6</td><td>ZNKJ-006</td><td>视觉采集与空间定位</td><td>宽基线深度相机</td><td>Intel RealSense D455</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：房间/走廊尺度深度采集与对比验证</td></tr>
+<tr><td>7</td><td>ZNKJ-007</td><td>视觉采集与空间定位</td><td>近距高精度深度相机</td><td>Intel RealSense D405</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：桌面物体和局部细节精细采集</td></tr>
+<tr><td>8</td><td>ZNKJ-008</td><td>视觉采集与空间定位</td><td>近距高精度深度相机</td><td>Intel RealSense D405</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：桌面物体和局部细节精细采集</td></tr>
+<tr><td>9</td><td>ZNKJ-009</td><td>视觉采集与空间定位</td><td>全景相机</td><td>影石 Insta360 X4</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：整屋全景采集和3DGS/NeRF输入</td></tr>
+<tr><td>10</td><td>ZNKJ-010</td><td>视觉采集与空间定位</td><td>UWB 室内定位系统</td><td>Nooploop LinkTrack P-A</td><td>1套</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：机器人/人员轨迹真值采集；含子配件：UWB基站×4、UWB标签×6（见配件附表，不重复计入主表总数）</td></tr>
+<tr><td>11</td><td>ZNKJ-011</td><td>边缘计算与开发套件</td><td>边缘计算开发套件</td><td>NVIDIA Jetson AGX Orin 64GB</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：GO1机上世界模型与导航策略推理</td></tr>
+<tr><td>12</td><td>ZNKJ-012</td><td>边缘计算与开发套件</td><td>微型计算机</td><td>Raspberry Pi 5 (8GB)</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：采集触发、传感器集线和辅助控制</td></tr>
+<tr><td>13</td><td>ZNKJ-013</td><td>边缘计算与开发套件</td><td>微型计算机</td><td>Raspberry Pi 5 (8GB)</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：采集触发、传感器集线和辅助控制</td></tr>
+<tr><td>14</td><td>ZNKJ-014</td><td>办公文印与制样配套</td><td>3D 打印机</td><td>拓竹 Bambu Lab X1-Carbon</td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>原新购用途：相机/IMU/雷达支架和标定件制作；含子配件：AMS多色系统×1（见配件附表，不重复计入主表总数）</td></tr>
+<tr><td>15</td><td>ZNKJ-015</td><td>办公文印与制样配套</td><td>惠普打印机1</td><td>m283fdw</td><td>1件</td><td>陈立明</td><td>B1001</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>16</td><td>ZNKJ-016</td><td>办公文印与制样配套</td><td>惠普打印机2</td><td>M487</td><td>1件</td><td>待认领</td><td>B1009</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>17</td><td>ZNKJ-017</td><td>办公文印与制样配套</td><td>咖啡机</td><td></td><td>1件</td><td>待认领</td><td>B1001</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>18</td><td>ZNKJ-018</td><td>办公文印与制样配套</td><td>冰箱</td><td></td><td>1件</td><td>待认领</td><td>B1001</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>19</td><td>ZNKJ-019</td><td>办公文印与制样配套</td><td>折叠床</td><td></td><td>1件</td><td>待认领</td><td>B1009</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>20</td><td>ZNKJ-020</td><td>智能感知与实验传感</td><td>翻译耳机</td><td>讯飞</td><td>1件</td><td>Huzaifa</td><td>B1011</td><td>在用</td><td>管理属性：个人；原表拼写为“huzaifa”，已统一大小写为“Huzaifa”</td></tr>
+<tr><td>21</td><td>ZNKJ-021</td><td>计算主机与服务器</td><td>笔记本电脑1</td><td>联想16p</td><td>1台</td><td>张庆熙</td><td>B1011</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>22</td><td>ZNKJ-022</td><td>计算主机与服务器</td><td>笔记本电脑2</td><td>联想16p</td><td>1台</td><td>王泽德</td><td>B1007</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>23</td><td>ZNKJ-023</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>赵冀康</td><td>B1002</td><td>在用</td><td>管理属性：公用；原表附注：共计20台（批次小计提示，不重复计入总数）</td></tr>
+<tr><td>24</td><td>ZNKJ-024</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>陈祥炜</td><td>B1005</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>25</td><td>ZNKJ-025</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>李世新</td><td>B1005</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>26</td><td>ZNKJ-026</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>洪永凯</td><td>B1003</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>27</td><td>ZNKJ-027</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>张庆熙</td><td>B1011</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>28</td><td>ZNKJ-028</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>张宇豪</td><td>B1011</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>29</td><td>ZNKJ-029</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>Huzaifa</td><td>B1011</td><td>在用</td><td>管理属性：公用；原表拼写为“huzaifa”，已统一大小写为“Huzaifa”；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>30</td><td>ZNKJ-030</td><td>显示与交互终端</td><td>显示器</td><td></td><td>1台</td><td>大创</td><td>A1042</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>31</td><td>ZNKJ-031</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>大创</td><td>A1045</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>32</td><td>ZNKJ-032</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>大创</td><td>A1042</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>33</td><td>ZNKJ-033</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>张熙璨</td><td>B1002</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>34</td><td>ZNKJ-034</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>毕涵博</td><td>B1002</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>35</td><td>ZNKJ-035</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>钱琦</td><td>B1002</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>36</td><td>ZNKJ-036</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>陈新</td><td>B1002</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>37</td><td>ZNKJ-037</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>待认领</td><td>B1002</td><td>待核实</td><td>管理属性：公用；跨表人员冲突：设备明细为“美化”，主机表为“安梓康”；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>38</td><td>ZNKJ-038</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>陈立明</td><td>B1001</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>39</td><td>ZNKJ-039</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>田纪宇</td><td>B1003</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>40</td><td>ZNKJ-040</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>徐伟</td><td>B1007</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>41</td><td>ZNKJ-041</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>白文豪</td><td>B1007</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>42</td><td>ZNKJ-042</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>张世豪</td><td>B1007</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>43</td><td>ZNKJ-043</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>方玲玲</td><td>B1003</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>44</td><td>ZNKJ-044</td><td>显示与交互终端</td><td>显示器</td><td></td><td>1台</td><td>李双健</td><td>B1005</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>45</td><td>ZNKJ-045</td><td>移动存储介质</td><td>移动硬盘</td><td></td><td>1件</td><td>张宇豪</td><td>B1011</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>46</td><td>ZNKJ-046</td><td>移动存储介质</td><td>移动硬盘</td><td></td><td>1件</td><td>张庆熙</td><td>B1010</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>47</td><td>ZNKJ-047</td><td>移动存储介质</td><td>移动硬盘</td><td></td><td>1件</td><td>陈立明</td><td>B1001</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>48</td><td>ZNKJ-048</td><td>移动存储介质</td><td>移动硬盘</td><td></td><td>1件</td><td>Huzaifa</td><td>B1011</td><td>在用</td><td>管理属性：个人；原表拼写为“huzaifa”，已统一大小写为“Huzaifa”</td></tr>
+<tr><td>49</td><td>ZNKJ-049</td><td>移动存储介质</td><td>移动硬盘</td><td></td><td>1件</td><td>赵冀康</td><td>B1002</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>50</td><td>ZNKJ-050</td><td>显示与交互终端</td><td>显示屏</td><td>小米</td><td>1台</td><td>待认领</td><td>B1009</td><td>待核实</td><td>管理属性：公用；按原表使用者栏“一台在B1009，一台在A1042”逐台拆分位置</td></tr>
+<tr><td>51</td><td>ZNKJ-051</td><td>显示与交互终端</td><td>显示屏</td><td>小米</td><td>1台</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；按原表使用者栏“一台在B1009，一台在A1042”逐台拆分位置</td></tr>
+<tr><td>52</td><td>ZNKJ-052</td><td>机器人平台</td><td>客服机器人</td><td></td><td>1台</td><td>待认领</td><td>A1042</td><td>闲置</td><td>管理属性：公用；原表使用者栏标注“闲置”，可调配领用</td></tr>
+<tr><td>53</td><td>ZNKJ-053</td><td>机器人平台</td><td>机器狗</td><td>小米</td><td>1台</td><td>待认领</td><td>A1042</td><td>闲置</td><td>管理属性：公用；原表使用者栏标注“闲置”，可调配领用</td></tr>
+<tr><td>54</td><td>ZNKJ-054</td><td>机器人平台</td><td>机器狗</td><td>普通</td><td>1台</td><td>待认领</td><td>A1042</td><td>闲置</td><td>管理属性：公用；原表使用者栏标注“闲置”，可调配领用</td></tr>
+<tr><td>55</td><td>ZNKJ-055</td><td>显示与交互终端</td><td>会议平板一体机</td><td>MAXHUB</td><td>1台</td><td>陈立明</td><td>B1001</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>56</td><td>ZNKJ-056</td><td>移动存储介质</td><td>USC/type C U盘</td><td>联想</td><td>1件</td><td>李双健</td><td>A1005</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>57</td><td>ZNKJ-057</td><td>计算主机与服务器</td><td>笔记本电脑3</td><td>戴尔</td><td>1台</td><td>陈立明</td><td>B1001</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>58</td><td>ZNKJ-058</td><td>计算主机与服务器</td><td>笔记本电脑</td><td>华为</td><td>1台</td><td>方玲玲</td><td>B1003</td><td>在用</td><td>管理属性：个人</td></tr>
+<tr><td>59</td><td>ZNKJ-059</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1005</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>60</td><td>ZNKJ-060</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1005</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>61</td><td>ZNKJ-061</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1005</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>62</td><td>ZNKJ-062</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1002</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>63</td><td>ZNKJ-063</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1002</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>64</td><td>ZNKJ-064</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1002</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>65</td><td>ZNKJ-065</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1002</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>66</td><td>ZNKJ-066</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1002</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>67</td><td>ZNKJ-067</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1002</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>68</td><td>ZNKJ-068</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1045</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>69</td><td>ZNKJ-069</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1045</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>70</td><td>ZNKJ-070</td><td>办公文印与制样配套</td><td>插排</td><td>小米</td><td>1件</td><td>待认领</td><td>1045</td><td>待核实</td><td>管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀</td></tr>
+<tr><td>71</td><td>ZNKJ-071</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>Touqeer</td><td>B1005</td><td>在用</td><td>管理属性：公用；原表附注：共计12台（批次小计提示，不重复计入总数）；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>72</td><td>ZNKJ-072</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>Fahad Umar</td><td>B1002</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>73</td><td>ZNKJ-073</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>涂梦欣</td><td>B1002</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>74</td><td>ZNKJ-074</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>李林睿</td><td>B1002</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>75</td><td>ZNKJ-075</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>刘益歌</td><td>B1002</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>76</td><td>ZNKJ-076</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>美化</td><td>B1011</td><td>在用</td><td>管理属性：公用；使用人由《主机使用情况.xlsx》序28补充为“美化”；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>77</td><td>ZNKJ-077</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>大创</td><td>A1042</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>78</td><td>ZNKJ-078</td><td>显示与交互终端</td><td>显示器</td><td></td><td>1台</td><td>李林睿</td><td>1007</td><td>在用</td><td>管理属性：公用；原表使用者栏标注“闲置”，可调配领用；据2026-10-15台账领用记录(LY-20261015-001)：由B1009闲置变更为李林睿领用至1007</td></tr>
+<tr><td>79</td><td>ZNKJ-079</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>大创</td><td>A1042</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>80</td><td>ZNKJ-080</td><td>计算主机与服务器</td><td>办公室主机+显示器</td><td></td><td>1套</td><td>待认领</td><td>B1009</td><td>闲置</td><td>管理属性：公用；原表使用者栏标注“闲置”，可调配领用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>81</td><td>ZNKJ-081</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>李双健</td><td>B1009</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>82</td><td>ZNKJ-082</td><td>显示与交互终端</td><td>显示器</td><td></td><td>1台</td><td>张宇豪</td><td>B1011</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>83</td><td>ZNKJ-083</td><td>显示与交互终端</td><td>显示器</td><td></td><td>1台</td><td>赵冀康</td><td>B1002</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>84</td><td>ZNKJ-084</td><td>显示与交互终端</td><td>显示器</td><td></td><td>1台</td><td>李世新</td><td>B1005</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>85</td><td>ZNKJ-085</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>待认领</td><td>待补充</td><td>待核实</td><td>管理属性：公用；跨表人员冲突：设备明细为“闲置”，主机表为“abbas采集数据”；跨表地点冲突：设备明细为“B1009”，主机表为“B1042”</td></tr>
+<tr><td>86</td><td>ZNKJ-086</td><td>计算主机与服务器</td><td>办公室主机</td><td></td><td>1台</td><td>待认领</td><td>B1009</td><td>闲置</td><td>管理属性：公用；原表使用者栏标注“闲置”，可调配领用</td></tr>
+<tr><td>87</td><td>ZNKJ-087</td><td>显示与交互终端</td><td>小米平板 7 Pro</td><td></td><td>1台</td><td>赵冀康</td><td>B1002</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>88</td><td>ZNKJ-088</td><td>显示与交互终端</td><td>小米平板 7 Pro</td><td></td><td>1台</td><td>李林睿</td><td>B1002</td><td>在用</td><td>管理属性：公用</td></tr>
+<tr><td>89</td><td>ZNKJ-089</td><td>计算主机与服务器</td><td>5090服务器+显示器</td><td></td><td>1套</td><td>待认领</td><td>B1005</td><td>待核实</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>90</td><td>ZNKJ-090</td><td>智能感知与实验传感</td><td>海克智动 B6A 空气质量检测仪</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：海克智动 B6A空气质量检测仪</td></tr>
+<tr><td>91</td><td>ZNKJ-091</td><td>智能感知与实验传感</td><td>华为 AI 辅助健康传感器（毫米波雷达）</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：毫米波雷达传感器（华为 AI 辅助健康传感器）</td></tr>
+<tr><td>92</td><td>ZNKJ-092</td><td>智能感知与实验传感</td><td>华为 AI 辅助健康传感器（毫米波雷达）</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：毫米波雷达传感器（华为 AI 辅助健康传感器）</td></tr>
+<tr><td>93</td><td>ZNKJ-093</td><td>显示与交互终端</td><td>小米智能家庭屏10</td><td></td><td>1台</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>94</td><td>ZNKJ-094</td><td>智能感知与实验传感</td><td>HidrateSpark PRO 2 智能水杯</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：HidrateSpark PRO 2 智能水杯 (621 毫升)</td></tr>
+<tr><td>95</td><td>ZNKJ-095</td><td>智能感知与实验传感</td><td>爱晖智能分药机</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>96</td><td>ZNKJ-096</td><td>智能感知与实验传感</td><td>HTC Noitom Hi5 动捕手套 + VIVE 3.0 追踪器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：HTCNoitom Hi5动作捕捉手套智能虚拟现实设备3dVR眼镜ar手部定 VIVE 3.0追踪器</td></tr>
+<tr><td>97</td><td>ZNKJ-097</td><td>边缘计算与开发套件</td><td>亚博智能树莓派开发者套件</td><td></td><td>1套</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>98</td><td>ZNKJ-098</td><td>边缘计算与开发套件</td><td>亚博智能树莓派开发者套件</td><td></td><td>1套</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>99</td><td>ZNKJ-099</td><td>智能感知与实验传感</td><td>科立富无线紧急报警器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>100</td><td>ZNKJ-100</td><td>智能感知与实验传感</td><td>小米智能烟雾+燃气报警器</td><td></td><td>1套</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数</td></tr>
+<tr><td>101</td><td>ZNKJ-101</td><td>智能感知与实验传感</td><td>AI 智能睡眠监测垫</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：AI智能睡眠监测垫心率呼吸率监测记录仪生命体征远程报警看护床垫</td></tr>
+<tr><td>102</td><td>ZNKJ-102</td><td>智能感知与实验传感</td><td>蓝牙人体存在感应器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：蓝牙人体存在感应器感知流量统计红外人体雷达传感器二次开发SDK</td></tr>
+<tr><td>103</td><td>ZNKJ-103</td><td>智能感知与实验传感</td><td>蓝牙人体存在感应器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：蓝牙人体存在感应器感知流量统计红外人体雷达传感器二次开发SDK</td></tr>
+<tr><td>104</td><td>ZNKJ-104</td><td>视觉采集与空间定位</td><td>YDLIDAR GS5线阵固态激光雷达传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>105</td><td>ZNKJ-105</td><td>智能感知与实验传感</td><td>欧姆龙医用款血压计</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>106</td><td>ZNKJ-106</td><td>智能感知与实验传感</td><td>ER2-S 单导联心电记录仪</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：心电图心率检测仪家用心脏监测仪老人单导联心电记录仪ER2-S</td></tr>
+<tr><td>107</td><td>ZNKJ-107</td><td>智能感知与实验传感</td><td>小米蓝牙温湿度计3代</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>108</td><td>ZNKJ-108</td><td>智能感知与实验传感</td><td>安踏握力器计数握力计</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>109</td><td>ZNKJ-109</td><td>智能感知与实验传感</td><td>安踏握力器计数握力计</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>110</td><td>ZNKJ-110</td><td>智能感知与实验传感</td><td>小米智能八电极体脂秤S800</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>111</td><td>ZNKJ-111</td><td>智能感知与实验传感</td><td>小米智能八电极体脂秤S800</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>112</td><td>ZNKJ-112</td><td>智能感知与实验传感</td><td>乐普 PO6 指套血氧仪</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：乐普血氧仪指夹式家用脉搏血氧饱和度检测仪指脉氧仪睡眠监测指环戒指 指套血氧仪PO6</td></tr>
+<tr><td>113</td><td>ZNKJ-113</td><td>智能感知与实验传感</td><td>WT901SDCL-BT50 IMU 惯导模块</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：IMU惯导模块：WT901SDCL-BT50 WT901SDCL-BT50带存储功能</td></tr>
+<tr><td>114</td><td>ZNKJ-114</td><td>智能感知与实验传感</td><td>WT901SDCL-BT50 IMU 惯导模块</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：IMU惯导模块：WT901SDCL-BT50 WT901SDCL-BT50带存储功能</td></tr>
+<tr><td>115</td><td>ZNKJ-115</td><td>智能感知与实验传感</td><td>Withings Sleep Analyzer</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>116</td><td>ZNKJ-116</td><td>智能感知与实验传感</td><td>深圳市科尔诺 环境监测仪器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>117</td><td>ZNKJ-117</td><td>智能感知与实验传感</td><td>红外传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>118</td><td>ZNKJ-118</td><td>智能感知与实验传感</td><td>红外传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>119</td><td>ZNKJ-119</td><td>移动存储介质</td><td>256G内存卡</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>120</td><td>ZNKJ-120</td><td>移动存储介质</td><td>256G内存卡</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>121</td><td>ZNKJ-121</td><td>边缘计算与开发套件</td><td>树莓派5开发板</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>122</td><td>ZNKJ-122</td><td>视觉采集与空间定位</td><td>海康威视 3摄像头+录像机+2T硬盘套装</td><td></td><td>1套</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；含3台海康摄像头+录像机+2T硬盘，按1套安防视觉采集系统登记；已修正旧表误归入“存储介质”问题；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：3海康威视摄像头+录像机+希捷硬盘2T</td></tr>
+<tr><td>123</td><td>ZNKJ-123</td><td>视觉采集与空间定位</td><td>CS30双频RGB-D ToF深度相机</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>124</td><td>ZNKJ-124</td><td>智能感知与实验传感</td><td>麦克风阵列</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>125</td><td>ZNKJ-125</td><td>智能感知与实验传感</td><td>麦克风阵列</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>126</td><td>ZNKJ-126</td><td>智能感知与实验传感</td><td>蓝牙门磁传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK</td></tr>
+<tr><td>127</td><td>ZNKJ-127</td><td>智能感知与实验传感</td><td>蓝牙门磁传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK</td></tr>
+<tr><td>128</td><td>ZNKJ-128</td><td>智能感知与实验传感</td><td>蓝牙门磁传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK</td></tr>
+<tr><td>129</td><td>ZNKJ-129</td><td>智能感知与实验传感</td><td>蓝牙门磁传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK</td></tr>
+<tr><td>130</td><td>ZNKJ-130</td><td>智能感知与实验传感</td><td>蓝牙门磁传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK</td></tr>
+<tr><td>131</td><td>ZNKJ-131</td><td>智能感知与实验传感</td><td>Sensirion SCD4x系列</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>132</td><td>ZNKJ-132</td><td>智能感知与实验传感</td><td>Sensirion SCD4x系列</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>133</td><td>ZNKJ-133</td><td>智能感知与实验传感</td><td>Gravity: 五合一环境传感器</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>134</td><td>ZNKJ-134</td><td>智能感知与实验传感</td><td>小米无线开关（Zigbee 3.0）</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>135</td><td>ZNKJ-135</td><td>智能感知与实验传感</td><td>Xsens DOT 可穿戴惯性传感器套装</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：Xsens DOT 可穿戴传感器 XS-T02 Xsens DOT XS-DOT-SET-02</td></tr>
+<tr><td>136</td><td>ZNKJ-136</td><td>智能感知与实验传感</td><td>华为手环 9</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>137</td><td>ZNKJ-137</td><td>边缘计算与开发套件</td><td>Mixtile GENA 可穿戴设备开发平台</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>138</td><td>ZNKJ-138</td><td>智能感知与实验传感</td><td>NeuroSky TGAM 脑电波采集套件</td><td></td><td>1套</td><td>Huzaifa</td><td>B1011</td><td>在用</td><td>管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：TGAM脑电波传感器脑机接口脑波模块套件采集专注力监测Neurosky EEG 金牛座硅胶头环套件+适配器 (升级款)</td></tr>
+<tr><td>139</td><td>ZNKJ-139</td><td>边缘计算与开发套件</td><td>ESP32-S3 AI 智能摄像头模块</td><td></td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用；原表完整名称：ESP32-S3 AI智能摄像头模块（红外夜视、边缘AI计算） 支持TensorFlow、OpenCV、YOLO等边缘计算框架，提供HomeAssistant接入教程</td></tr>
+<tr><td>140</td><td>ZNKJ-140</td><td>计算主机与服务器</td><td>Mac mini</td><td></td><td>1台</td><td>李林睿</td><td>A1005</td><td>在用</td><td>管理属性：公用；原表标注日期：2026-10-15；据最新《实验室设备明细1.xlsx》(2026-10-15 00:13:25)更新：使用人补录为“李林睿（2026-10-15）”</td></tr>
+<tr><td>141</td><td>ZNKJ-141</td><td>智能感知与实验传感</td><td>Redmi note14手机</td><td>Redmi note14</td><td>1件</td><td>待认领</td><td>A1042</td><td>待核实</td><td>管理属性：公用</td></tr>
+<tr><td>142</td><td>ZNKJ-142</td><td>计算主机与服务器</td><td>主机+显示器</td><td></td><td>1套</td><td>范誉铭</td><td>B1002</td><td>在用</td><td>管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表附注：共计7台（批次小计提示，不重复计入总数）；组合设备按1套登记</td></tr>
+<tr><td>143</td><td>ZNKJ-143</td><td>计算主机与服务器</td><td>主机+显示器</td><td></td><td>1套</td><td>常艳锐</td><td>B1002</td><td>在用</td><td>管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记</td></tr>
+<tr><td>144</td><td>ZNKJ-144</td><td>计算主机与服务器</td><td>主机+显示器</td><td></td><td>1套</td><td>宫铭阳</td><td>B1007</td><td>在用</td><td>管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记</td></tr>
+<tr><td>145</td><td>ZNKJ-145</td><td>计算主机与服务器</td><td>主机+显示器</td><td></td><td>1套</td><td>王富凯</td><td>B1002</td><td>在用</td><td>管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记</td></tr>
+<tr><td>146</td><td>ZNKJ-146</td><td>计算主机与服务器</td><td>主机+显示器</td><td></td><td>1套</td><td>待认领</td><td>B1009</td><td>闲置</td><td>管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记</td></tr>
+<tr><td>147</td><td>ZNKJ-147</td><td>计算主机与服务器</td><td>主机+显示器</td><td></td><td>1套</td><td>待认领</td><td>B1009</td><td>闲置</td><td>管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记</td></tr>
+<tr><td>148</td><td>ZNKJ-148</td><td>计算主机与服务器</td><td>主机+显示器</td><td></td><td>1套</td><td>待认领</td><td>B1009</td><td>闲置</td><td>管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: PENDING -->
+    <section id="tab-pending" style="display:none" class="panel-pad">
+      <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="font-size:14px;">⚠️ 待认领 / 跨表冲突 / 缺失信息快速填报清单</strong>
+          <div style="font-size:12px;color:#64748b;">以下条目存在使用人空白、两表人员/房间冲突或楼栋号待确认，请知情同学直接填写后点「确认认领/更新」：</div>
+        </div>
+      </div>
+      <div id="pendingContainer" class="pending-grid"></div>
+    </section>
+
+    <!-- TAB 3: HOSTS -->
+    <section id="tab-hosts" style="display:none">
+      <div class="filter-bar">
+        <div class="filter-left">
+          <input id="hostSearchInput" class="search-input" type="search" placeholder="🔍 搜索主机编号、配置(GPU/CPU)、使用人、房间..." oninput="renderHostsTable()" />
+        </div>
+        <div style="font-size:12px;color:#64748b;">共 <b id="hostCountLabel">41</b> 台主机/工作站记录</div>
+      </div>
+      <div class="table-scroll">
+        <table class="sheet-grid">
+          <thead>
+            <tr>
+              <th style="width:48px">#</th>
+              <th style="width:105px">主机编号</th>
+              <th style="width:180px">设备名称</th>
+              <th style="width:240px">✏️ 硬件配置 / 型号说明</th>
+              <th class="editable-head" style="width:120px">✏️ 使用人</th>
+              <th class="editable-head" style="width:120px">✏️ 存放位置</th>
+              <th class="editable-head" style="width:105px">✏️ 使用状态</th>
+              <th class="editable-head" style="width:260px">✏️ 备注说明</th>
+            </tr>
+          </thead>
+          <tbody id="hostsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: OVERVIEW & CHANGELOG -->
+    <section id="tab-overview" style="display:none" class="panel-pad">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;">
+        <div>
+          <h3 style="margin:0 0 10px;font-size:14px;">📊 按设备类别统计</h3>
+          <table class="sheet-grid" style="min-width:unset;">
+            <thead>
+              <tr>
+                <th>设备类别</th>
+                <th style="width:75px">条目数</th>
+                <th style="width:75px">总件数</th>
+                <th style="width:75px">在用</th>
+                <th style="width:85px">闲置/公用</th>
+                <th style="width:75px">待核实</th>
+              </tr>
+            </thead>
+            <tbody id="catSummaryTbody"></tbody>
+          </table>
+
+          <h3 style="margin:18px 0 8px;font-size:14px;">📌 数据源对账口径说明</h3>
+          <div id="reconNotesBox" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:12px;color:#334155;"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px;font-size:14px;">🕒 在线协同实时修改记录</h3>
+          <div id="changelogBox" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;max-height:420px;overflow:auto;font-size:12px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="roomSuggestions">
+    <option value="B1002"></option>
+    <option value="B1005"></option>
+    <option value="B1007"></option>
+    <option value="B1009"></option>
+    <option value="B1011"></option>
+    <option value="B1042"></option>
+    <option value="A1042"></option>
+    <option value="1002"></option>
+    <option value="1005"></option>
+    <option value="1007"></option>
+    <option value="1045"></option>
+  </datalist>
+
+  <!-- ADD ITEM MODAL -->
+  <div id="addModal" class="modal-mask" onclick="if(event.target===this)closeAddModal()">
+    <div class="modal-box">
+      <h3>＋ 新增实验室设备登记</h3>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>设备名称 *</label>
+          <input id="new_name" type="text" placeholder="例如：RTX 5090 深度学习工作站 / 激光雷达传感器" />
+        </div>
+        <div class="form-field">
+          <label>设备类别</label>
+          <select id="new_category">
+            <option value="计算主机与服务器">计算主机与服务器</option>
+            <option value="智能感知与实验传感" selected>智能感知与实验传感</option>
+            <option value="办公文印与制样配套">办公文印与制样配套</option>
+            <option value="视觉采集与空间定位">视觉采集与空间定位</option>
+            <option value="显示与交互终端">显示与交互终端</option>
+            <option value="边缘计算与开发套件">边缘计算与开发套件</option>
+            <option value="移动存储介质">移动存储介质</option>
+            <option value="机器人平台">机器人平台</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>品牌 / 型号</label>
+          <input id="new_model" type="text" placeholder="例如：宇树 Go2 / 小米 / 海康" />
+        </div>
+        <div class="form-field">
+          <label>数量</label>
+          <input id="new_qty" type="number" min="1" value="1" />
+        </div>
+        <div class="form-field">
+          <label>单位</label>
+          <input id="new_unit" type="text" value="件" />
+        </div>
+        <div class="form-field">
+          <label>使用人</label>
+          <input id="new_assignee" type="text" placeholder="姓名（闲置可留空）" />
+        </div>
+        <div class="form-field">
+          <label>存放位置</label>
+          <input id="new_location" type="text" list="roomSuggestions" placeholder="如 B1002 / B1009" />
+        </div>
+        <div class="form-field">
+          <label>使用状态</label>
+          <select id="new_status">
+            <option value="在用">在用</option>
+            <option value="闲置">闲置</option>
+            <option value="公用">公用</option>
+            <option value="待核实">待核实</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>配置 / SN序列号</label>
+          <input id="new_spec" type="text" placeholder="选填 SN 或关键配置" />
+        </div>
+        <div class="form-field full">
+          <label>备注说明</label>
+          <input id="new_notes" type="text" placeholder="选填采购时间、借用情况或套件明细" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn" onclick="closeAddModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitAddItem()">保存并登记</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已自动保存</div>
+
+  <script id="initial-equipment-data" type="application/json">{"generated_at": "2026-11-26 02:09:44", "live_updated_at": "2026-11-25 23:46:21", "kpis": {"total_equipment_items": 148, "deduplicated_model_entries": 116, "total_physical_units": 148, "combo_sets_with_monitor_count": 31, "kit_sub_accessories_count": 11, "estimated_unbundled_hardware_pieces": 190, "in_use_count": 55, "idle_count": 8, "pending_check_count": 85, "in_use_pct": 37.2, "host_count": 41, "host_workstation_total": 41, "office_host_count": 39, "gpu_server_count": 1, "mini_workstation_count": 1, "host_in_use": 33, "host_idle": 5, "host_pending_check": 3, "laptop_count": 4, "standalone_monitor_count": 8, "edge_compute_count": 8, "category_count": 8, "category_counts": {"计算主机与服务器": 45, "智能感知与实验传感": 41, "办公文印与制样配套": 18, "视觉采集与空间定位": 13, "显示与交互终端": 12, "移动存储介质": 8, "边缘计算与开发套件": 8, "机器人平台": 3}, "pending_confirmation_count": 85, "items_needing_update_count": 87, "high_priority_update_count": 33, "public_shared_pending_custodian_count": 54, "pending_assignee_confirmation_count": 93, "missing_location_blank_count": 15, "location_missing_building_prefix_count": 13, "pending_location_confirmation_count": 29, "missing_sn_count": 148, "conflict_count": 2, "total_value": null, "total_value_note": "所有原始清单与采购文档均未记载购置单价/总金额，已在台账预留单价列供后续财务凭据补录", "live_total_records": 148, "live_total_quantity": 148, "live_in_use": 55, "live_idle_or_shared": 8, "live_pending_check": 85, "live_edit_count": 0}, "categories": [{"name": "计算主机与服务器", "item_count": 45, "distinct_models_count": 9, "total_qty": 45, "in_use": 37, "idle": 5, "idle_or_shared": 5, "shared_public_pending": 2, "pending_check": 3, "share_pct": 30.4, "representative_items": ["办公室主机+显示器×23", "办公室主机×9", "主机+显示器×7", "笔记本电脑1"], "representative_summary": "办公室主机+显示器×23、办公室主机×9、主机+显示器×7、笔记本电脑1"}, {"name": "智能感知与实验传感", "item_count": 41, "distinct_models_count": 29, "total_qty": 41, "in_use": 2, "idle": 0, "idle_or_shared": 0, "shared_public_pending": 39, "pending_check": 39, "share_pct": 27.7, "representative_items": ["蓝牙门磁传感器×5", "华为 AI 辅助健康传感器（毫米波雷达）×2", "蓝牙人体存在感应器×2", "安踏握力器计数握力计×2"], "representative_summary": "蓝牙门磁传感器×5、华为 AI 辅助健康传感器（毫米波雷达）×2、蓝牙人体存在感应器×2、安踏握力器计数握力计×2"}, {"name": "办公文印与制样配套", "item_count": 18, "distinct_models_count": 7, "total_qty": 18, "in_use": 1, "idle": 0, "idle_or_shared": 0, "shared_public_pending": 16, "pending_check": 17, "share_pct": 12.2, "representative_items": ["插排×12", "3D 打印机", "惠普打印机1", "惠普打印机2"], "representative_summary": "插排×12、3D 打印机、惠普打印机1、惠普打印机2"}, {"name": "视觉采集与空间定位", "item_count": 13, "distinct_models_count": 8, "total_qty": 13, "in_use": 0, "idle": 0, "idle_or_shared": 0, "shared_public_pending": 3, "pending_check": 13, "share_pct": 8.8, "representative_items": ["双目深度相机×4", "宽基线深度相机×2", "近距高精度深度相机×2", "全景相机"], "representative_summary": "双目深度相机×4、宽基线深度相机×2、近距高精度深度相机×2、全景相机"}, {"name": "显示与交互终端", "item_count": 12, "distinct_models_count": 5, "total_qty": 12, "in_use": 9, "idle": 0, "idle_or_shared": 0, "shared_public_pending": 3, "pending_check": 3, "share_pct": 8.1, "representative_items": ["显示器×6", "显示屏×2", "小米平板 7 Pro×2", "会议平板一体机"], "representative_summary": "显示器×6、显示屏×2、小米平板 7 Pro×2、会议平板一体机"}, {"name": "移动存储介质", "item_count": 8, "distinct_models_count": 3, "total_qty": 8, "in_use": 6, "idle": 0, "idle_or_shared": 0, "shared_public_pending": 2, "pending_check": 2, "share_pct": 5.4, "representative_items": ["移动硬盘×5", "256G内存卡×2", "USC/type C U盘"], "representative_summary": "移动硬盘×5、256G内存卡×2、USC/type C U盘"}, {"name": "边缘计算与开发套件", "item_count": 8, "distinct_models_count": 6, "total_qty": 8, "in_use": 0, "idle": 0, "idle_or_shared": 0, "shared_public_pending": 5, "pending_check": 8, "share_pct": 5.4, "representative_items": ["微型计算机×2", "亚博智能树莓派开发者套件×2", "边缘计算开发套件", "树莓派5开发板"], "representative_summary": "微型计算机×2、亚博智能树莓派开发者套件×2、边缘计算开发套件、树莓派5开发板"}, {"name": "机器人平台", "item_count": 3, "distinct_models_count": 2, "total_qty": 3, "in_use": 0, "idle": 3, "idle_or_shared": 3, "shared_public_pending": 0, "pending_check": 0, "share_pct": 2.0, "representative_items": ["机器狗×2", "客服机器人"], "representative_summary": "机器狗×2、客服机器人"}], "hosts": [{"id": "ZNKJ-023", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "赵冀康", "location": "B1002", "status": "在用", "notes": "管理属性：公用；原表附注：共计20台（批次小计提示，不重复计入总数）", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序9(第10行)；主机使用情况.xlsx 序1(第2行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-024", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "陈祥炜", "location": "B1005", "status": "在用", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序10(第11行)；主机使用情况.xlsx 序2(第3行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-025", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "李世新", "location": "B1005", "status": "在用", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序11(第12行)；主机使用情况.xlsx 序3(第4行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-026", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "洪永凯", "location": "B1003", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序12(第13行)；主机使用情况.xlsx 序4(第5行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-027", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "张庆熙", "location": "B1011", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序13(第14行)；主机使用情况.xlsx 序5(第6行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-028", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "张宇豪", "location": "B1011", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序14(第15行)；主机使用情况.xlsx 序6(第7行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-029", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "Huzaifa", "location": "B1011", "status": "在用", "notes": "管理属性：公用；原表拼写为“huzaifa”，已统一大小写为“Huzaifa”；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序15(第16行)；主机使用情况.xlsx 序7(第8行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-031", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "大创", "location": "A1045", "status": "在用", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序17(第18行)；主机使用情况.xlsx 序9(第10行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-032", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "大创", "location": "A1042", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序18(第19行)；主机使用情况.xlsx 序10(第11行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-033", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "张熙璨", "location": "B1002", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序19(第20行)；主机使用情况.xlsx 序11(第12行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-034", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "毕涵博", "location": "B1002", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序20(第21行)；主机使用情况.xlsx 序12(第13行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-035", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "钱琦", "location": "B1002", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序21(第22行)；主机使用情况.xlsx 序13(第14行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-036", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "陈新", "location": "B1002", "status": "在用", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序22(第23行)；主机使用情况.xlsx 序14(第15行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-037", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "", "location": "B1002", "status": "待核实", "notes": "管理属性：公用；跨表人员冲突：设备明细为“美化”，主机表为“安梓康”；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "核实实际使用人（设备明细记“美化” vs 主机表记“安梓康”）", "source_ref": "实验室设备明细1.xlsx 序23(第24行)；主机使用情况.xlsx 序15(第16行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-038", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "陈立明", "location": "B1001", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序24(第25行)；主机使用情况.xlsx 序16(第17行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-039", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "田纪宇", "location": "B1003", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序25(第26行)；主机使用情况.xlsx 序17(第18行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-040", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "徐伟", "location": "B1007", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序26(第27行)；主机使用情况.xlsx 序18(第19行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-041", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "白文豪", "location": "B1007", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序27(第28行)；主机使用情况.xlsx 序19(第20行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-042", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "张世豪", "location": "B1007", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序28(第29行)；主机使用情况.xlsx 序20(第21行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-043", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "方玲玲", "location": "B1003", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序29(第30行)；主机使用情况.xlsx 序21(第22行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-071", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "Touqeer", "location": "B1005", "status": "在用", "notes": "管理属性：公用；原表附注：共计12台（批次小计提示，不重复计入总数）；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序45(第46行)；主机使用情况.xlsx 序23(第24行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-072", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "Fahad Umar", "location": "B1002", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序46(第47行)；主机使用情况.xlsx 序24(第25行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-073", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "涂梦欣", "location": "B1002", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序47(第48行)；主机使用情况.xlsx 序25(第26行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-074", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "李林睿", "location": "B1002", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序48(第49行)；主机使用情况.xlsx 序26(第27行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-075", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "刘益歌", "location": "B1002", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序49(第50行)；主机使用情况.xlsx 序27(第28行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-076", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "美化", "location": "B1011", "status": "在用", "notes": "管理属性：公用；使用人由《主机使用情况.xlsx》序28补充为“美化”；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序50(第51行)；主机使用情况.xlsx 序28(第29行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-077", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "大创", "location": "A1042", "status": "在用", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序51(第52行)；主机使用情况.xlsx 序29(第30行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-079", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "大创", "location": "A1042", "status": "在用", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序53(第54行)；主机使用情况.xlsx 序31(第32行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-080", "name": "办公室主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "", "location": "B1009", "status": "闲置", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序54(第55行)；主机使用情况.xlsx 序32(第33行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-081", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "李双健", "location": "B1009", "status": "在用", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序55(第56行)；主机使用情况.xlsx 序33(第34行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-085", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "", "location": "", "status": "待核实", "notes": "管理属性：公用；跨表人员冲突：设备明细为“闲置”，主机表为“abbas采集数据”；跨表地点冲突：设备明细为“B1009”，主机表为“B1042”", "needs_update_reason": "核实实际使用人（设备明细记“闲置” vs 主机表记“abbas采集数据”）；核实实际存放房间（设备明细记“B1009” vs 主机表记“B1042”，请勿未经核实擅改楼栋）", "source_ref": "实验室设备明细1.xlsx 序59(第60行)；主机使用情况.xlsx 序37(第38行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-086", "name": "办公室主机", "host_type": "单台式主机", "specs": "单台式主机（CPU/GPU/内存待补录）", "assignee": "", "location": "B1009", "status": "闲置", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "source_ref": "实验室设备明细1.xlsx 序60(第61行)；主机使用情况.xlsx 序38(第39行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-089", "name": "5090服务器+显示器", "host_type": "GPU算力服务器", "specs": "含RTX 5090级GPU+显示器（CPU/内存/硬盘待补录） | GPU:NVIDIA RTX 5090（卡数待补）", "assignee": "", "location": "B1005", "status": "待核实", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "公用5090服务器缺管理员/责任人，且需补录详细CPU、GPU卡数、内存、存储及远程访问管理信息", "source_ref": "实验室设备明细1.xlsx 序63(第64行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-140", "name": "Mac mini", "host_type": "迷你工作站", "specs": "Apple Mac mini（M系列芯片/内存/SSD待补录） | GPU:Apple 集成图形处理器（型号待补）", "assignee": "李林睿", "location": "A1005", "status": "在用", "notes": "管理属性：公用；原表标注日期：2026-10-15；据最新《实验室设备明细1.xlsx》(2026-10-15 00:13:25)更新：使用人补录为“李林睿（2026-10-15）”", "needs_update_reason": "确认当前实际存放点仍在A1005，还是已随同日领用的显示器(ZNKJ-078)迁至1007，并补芯片/内存规格", "source_ref": "实验室设备明细1.xlsx 序100(第101行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-142", "name": "主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "范誉铭", "location": "B1002", "status": "在用", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表附注：共计7台（批次小计提示，不重复计入总数）；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "source_ref": "主机使用情况.xlsx 序39(第40行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-143", "name": "主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "常艳锐", "location": "B1002", "status": "在用", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "source_ref": "主机使用情况.xlsx 序40(第41行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-144", "name": "主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "宫铭阳", "location": "B1007", "status": "在用", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "source_ref": "主机使用情况.xlsx 序41(第42行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-145", "name": "主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "王富凯", "location": "B1002", "status": "在用", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "source_ref": "主机使用情况.xlsx 序42(第43行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-146", "name": "主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "", "location": "B1009", "status": "闲置", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN；闲置主机领用时请同步更新使用人与房间", "source_ref": "主机使用情况.xlsx 序43(第44行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-147", "name": "主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "", "location": "B1009", "status": "闲置", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN；闲置主机领用时请同步更新使用人与房间", "source_ref": "主机使用情况.xlsx 序44(第45行)", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-148", "name": "主机+显示器", "host_type": "台式主机+显示器", "specs": "台式主机+配套显示器（CPU/GPU/内存待补录）", "assignee": "", "location": "B1009", "status": "闲置", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN；闲置主机领用时请同步更新使用人与房间", "source_ref": "主机使用情况.xlsx 序45(第46行)", "updated_by": "", "updated_at": ""}], "all_items": [{"id": "ZNKJ-001", "category": "视觉采集与空间定位", "name": "双目深度相机", "brand_model": "Intel RealSense D435i", "spec": "640×480，全局快门，含IMU", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序1（京东自营 D435i盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：多视角RGB-D阵列与sim-to-real真实输入", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-002", "category": "视觉采集与空间定位", "name": "双目深度相机", "brand_model": "Intel RealSense D435i", "spec": "640×480，全局快门，含IMU", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序1（京东自营 D435i盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：多视角RGB-D阵列与sim-to-real真实输入", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-003", "category": "视觉采集与空间定位", "name": "双目深度相机", "brand_model": "Intel RealSense D435i", "spec": "640×480，全局快门，含IMU", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序1（京东自营 D435i盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：多视角RGB-D阵列与sim-to-real真实输入", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-004", "category": "视觉采集与空间定位", "name": "双目深度相机", "brand_model": "Intel RealSense D435i", "spec": "640×480，全局快门，含IMU", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序1（京东自营 D435i盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：多视角RGB-D阵列与sim-to-real真实输入", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-005", "category": "视觉采集与空间定位", "name": "宽基线深度相机", "brand_model": "Intel RealSense D455", "spec": "95mm基线，含IMU，4m误差<2%", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序2（京东 D455盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：房间/走廊尺度深度采集与对比验证", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-006", "category": "视觉采集与空间定位", "name": "宽基线深度相机", "brand_model": "Intel RealSense D455", "spec": "95mm基线，含IMU，4m误差<2%", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序2（京东 D455盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：房间/走廊尺度深度采集与对比验证", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-007", "category": "视觉采集与空间定位", "name": "近距高精度深度相机", "brand_model": "Intel RealSense D405", "spec": "7-50cm，亚毫米级", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序3（京东自营 D405盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：桌面物体和局部细节精细采集", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-008", "category": "视觉采集与空间定位", "name": "近距高精度深度相机", "brand_model": "Intel RealSense D405", "spec": "7-50cm，亚毫米级", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序3（京东自营 D405盒装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：桌面物体和局部细节精细采集", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-009", "category": "视觉采集与空间定位", "name": "全景相机", "brand_model": "影石 Insta360 X4", "spec": "8K 360°全景", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序4（影石官方商城 X4）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：整屋全景采集和3DGS/NeRF输入", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-010", "category": "视觉采集与空间定位", "name": "UWB 室内定位系统", "brand_model": "Nooploop LinkTrack P-A", "spec": "基站×4 + 标签×6，2D约10cm", "quantity": 1, "unit": "套", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序5（京东 Nooploop LinkTrack P-A套装）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：机器人/人员轨迹真值采集；含子配件：UWB基站×4、UWB标签×6（见配件附表，不重复计入主表总数）", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-011", "category": "边缘计算与开发套件", "name": "边缘计算开发套件", "brand_model": "NVIDIA Jetson AGX Orin 64GB", "spec": "275 TOPS，机上推理核心", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序6（京东 AGX Orin 64GB套件）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：GO1机上世界模型与导航策略推理", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-012", "category": "边缘计算与开发套件", "name": "微型计算机", "brand_model": "Raspberry Pi 5 (8GB)", "spec": "含散热/电源/存储卡", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序7（京东自营 树莓派5 8G套件）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：采集触发、传感器集线和辅助控制", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-013", "category": "边缘计算与开发套件", "name": "微型计算机", "brand_model": "Raspberry Pi 5 (8GB)", "spec": "含散热/电源/存储卡", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序7（京东自营 树莓派5 8G套件）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：采集触发、传感器集线和辅助控制", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-014", "category": "办公文印与制样配套", "name": "3D 打印机", "brand_model": "拓竹 Bambu Lab X1-Carbon", "spec": "含 AMS 多色系统", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "智能空间组-设备购买.docx 序8（京东 X1C多色套装历史商品入口）", "management_attr": "新购待入库", "update_priority": "P1-新购入库核实", "notes": "原新购用途：相机/IMU/雷达支架和标定件制作；含子配件：AMS多色系统×1（见配件附表，不重复计入主表总数）", "needs_update_reason": "新购设备待确认到货验收、存放房间/柜位、当前使用人/保管人及出厂序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-015", "category": "办公文印与制样配套", "name": "惠普打印机1", "brand_model": "m283fdw", "spec": "", "quantity": 1, "unit": "件", "assignee": "陈立明", "location": "B1001", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序1(第2行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-016", "category": "办公文印与制样配套", "name": "惠普打印机2", "brand_model": "M487", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "B1009", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序2(第3行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于B1009），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-017", "category": "办公文印与制样配套", "name": "咖啡机", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "B1001", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序3(第4行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于B1001），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-018", "category": "办公文印与制样配套", "name": "冰箱", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "B1001", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序4(第5行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于B1001），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-019", "category": "办公文印与制样配套", "name": "折叠床", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "B1009", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序5(第6行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于B1009），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-020", "category": "智能感知与实验传感", "name": "翻译耳机", "brand_model": "讯飞", "spec": "", "quantity": 1, "unit": "件", "assignee": "Huzaifa", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序6(第7行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人；原表拼写为“huzaifa”，已统一大小写为“Huzaifa”", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-021", "category": "计算主机与服务器", "name": "笔记本电脑1", "brand_model": "联想16p", "spec": "联想16p（CPU/内存/SSD待补录）", "quantity": 1, "unit": "台", "assignee": "张庆熙", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序7(第8行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-022", "category": "计算主机与服务器", "name": "笔记本电脑2", "brand_model": "联想16p", "spec": "联想16p（CPU/内存/SSD待补录）", "quantity": 1, "unit": "台", "assignee": "王泽德", "location": "B1007", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序8(第9行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-023", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "赵冀康", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序9(第10行)；主机使用情况.xlsx 序1(第2行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表附注：共计20台（批次小计提示，不重复计入总数）", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-024", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "陈祥炜", "location": "B1005", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序10(第11行)；主机使用情况.xlsx 序2(第3行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-025", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "李世新", "location": "B1005", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序11(第12行)；主机使用情况.xlsx 序3(第4行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-026", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "洪永凯", "location": "B1003", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序12(第13行)；主机使用情况.xlsx 序4(第5行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-027", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "张庆熙", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序13(第14行)；主机使用情况.xlsx 序5(第6行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-028", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "张宇豪", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序14(第15行)；主机使用情况.xlsx 序6(第7行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-029", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "Huzaifa", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序15(第16行)；主机使用情况.xlsx 序7(第8行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表拼写为“huzaifa”，已统一大小写为“Huzaifa”；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-030", "category": "显示与交互终端", "name": "显示器", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "大创", "location": "A1042", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序16(第17行)；主机使用情况.xlsx 序8(第9行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-031", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "大创", "location": "A1045", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序17(第18行)；主机使用情况.xlsx 序9(第10行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-032", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "大创", "location": "A1042", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序18(第19行)；主机使用情况.xlsx 序10(第11行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-033", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "张熙璨", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序19(第20行)；主机使用情况.xlsx 序11(第12行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-034", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "毕涵博", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序20(第21行)；主机使用情况.xlsx 序12(第13行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-035", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "钱琦", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序21(第22行)；主机使用情况.xlsx 序13(第14行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-036", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "陈新", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序22(第23行)；主机使用情况.xlsx 序14(第15行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-037", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "", "location": "B1002", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序23(第24行)；主机使用情况.xlsx 序15(第16行)", "management_attr": "公用", "update_priority": "P0-冲突消歧", "notes": "管理属性：公用；跨表人员冲突：设备明细为“美化”，主机表为“安梓康”；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "核实实际使用人（设备明细记“美化” vs 主机表记“安梓康”）", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-038", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "陈立明", "location": "B1001", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序24(第25行)；主机使用情况.xlsx 序16(第17行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-039", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "田纪宇", "location": "B1003", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序25(第26行)；主机使用情况.xlsx 序17(第18行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-040", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "徐伟", "location": "B1007", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序26(第27行)；主机使用情况.xlsx 序18(第19行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-041", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "白文豪", "location": "B1007", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序27(第28行)；主机使用情况.xlsx 序19(第20行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-042", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "张世豪", "location": "B1007", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序28(第29行)；主机使用情况.xlsx 序20(第21行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-043", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "方玲玲", "location": "B1003", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序29(第30行)；主机使用情况.xlsx 序21(第22行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-044", "category": "显示与交互终端", "name": "显示器", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "李双健", "location": "B1005", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序30(第31行)；主机使用情况.xlsx 序22(第23行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-045", "category": "移动存储介质", "name": "移动硬盘", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "张宇豪", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序31(第32行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-046", "category": "移动存储介质", "name": "移动硬盘", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "张庆熙", "location": "B1010", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序32(第33行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-047", "category": "移动存储介质", "name": "移动硬盘", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "陈立明", "location": "B1001", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序33(第34行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-048", "category": "移动存储介质", "name": "移动硬盘", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "Huzaifa", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序34(第35行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人；原表拼写为“huzaifa”，已统一大小写为“Huzaifa”", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-049", "category": "移动存储介质", "name": "移动硬盘", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "赵冀康", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序35(第36行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-050", "category": "显示与交互终端", "name": "显示屏", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "台", "assignee": "", "location": "B1009", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序36(第37行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原表使用者栏“一台在B1009，一台在A1042”逐台拆分位置", "needs_update_reason": "补充实际使用人/保管责任人，并确认 B1009 与 A1042 各1台小米显示屏在位情况", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-051", "category": "显示与交互终端", "name": "显示屏", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "台", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序36(第37行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原表使用者栏“一台在B1009，一台在A1042”逐台拆分位置", "needs_update_reason": "补充实际使用人/保管责任人，并确认 B1009 与 A1042 各1台小米显示屏在位情况", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-052", "category": "机器人平台", "name": "客服机器人", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "", "location": "A1042", "status": "闲置", "purchase_or_source": "实验室设备明细1.xlsx 序37(第38行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-053", "category": "机器人平台", "name": "机器狗", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "台", "assignee": "", "location": "A1042", "status": "闲置", "purchase_or_source": "实验室设备明细1.xlsx 序38(第39行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-054", "category": "机器人平台", "name": "机器狗", "brand_model": "普通", "spec": "", "quantity": 1, "unit": "台", "assignee": "", "location": "A1042", "status": "闲置", "purchase_or_source": "实验室设备明细1.xlsx 序39(第40行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-055", "category": "显示与交互终端", "name": "会议平板一体机", "brand_model": "MAXHUB", "spec": "", "quantity": 1, "unit": "台", "assignee": "陈立明", "location": "B1001", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序40(第41行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-056", "category": "移动存储介质", "name": "USC/type C U盘", "brand_model": "联想", "spec": "", "quantity": 1, "unit": "件", "assignee": "李双健", "location": "A1005", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序41(第42行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-057", "category": "计算主机与服务器", "name": "笔记本电脑3", "brand_model": "戴尔", "spec": "戴尔（CPU/内存/SSD待补录）", "quantity": 1, "unit": "台", "assignee": "陈立明", "location": "B1001", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序42(第43行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-058", "category": "计算主机与服务器", "name": "笔记本电脑", "brand_model": "华为", "spec": "华为（CPU/内存/SSD待补录）", "quantity": 1, "unit": "台", "assignee": "方玲玲", "location": "B1003", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序43(第44行)", "management_attr": "个人", "update_priority": "P3-常规补录SN", "notes": "管理属性：个人", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-059", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1005", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-060", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1005", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-061", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1005", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-062", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1002", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-063", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1002", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-064", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1002", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-065", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1002", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-066", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1002", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-067", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1002", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-068", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1045", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-069", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1045", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-070", "category": "办公文印与制样配套", "name": "插排", "brand_model": "小米", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "1045", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；按原分布“3个1005、6个1002、3个1045”逐件拆分；与原地点列“B1009”不一致且缺A/B楼栋前缀", "needs_update_reason": "补齐1005/1002/1045的A/B楼栋前缀，核实是否已从B1009分发到位及各房间负责人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-071", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "Touqeer", "location": "B1005", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序45(第46行)；主机使用情况.xlsx 序23(第24行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表附注：共计12台（批次小计提示，不重复计入总数）；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-072", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "Fahad Umar", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序46(第47行)；主机使用情况.xlsx 序24(第25行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-073", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "涂梦欣", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序47(第48行)；主机使用情况.xlsx 序25(第26行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-074", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "李林睿", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序48(第49行)；主机使用情况.xlsx 序26(第27行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-075", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "刘益歌", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序49(第50行)；主机使用情况.xlsx 序27(第28行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-076", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "美化", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序50(第51行)；主机使用情况.xlsx 序28(第29行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；使用人由《主机使用情况.xlsx》序28补充为“美化”；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-077", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "大创", "location": "A1042", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序51(第52行)；主机使用情况.xlsx 序29(第30行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-078", "category": "显示与交互终端", "name": "显示器", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "李林睿", "location": "1007", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序52(第53行)；主机使用情况.xlsx 序30(第31行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用；据2026-10-15台账领用记录(LY-20261015-001)：由B1009闲置变更为李林睿领用至1007", "needs_update_reason": "补齐房间“1007”的楼栋前缀（如B1007/A1007），确认是否与同日领用的Mac mini(ZNKJ-140)配套使用", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-079", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "大创", "location": "A1042", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序53(第54行)；主机使用情况.xlsx 序31(第32行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-080", "category": "计算主机与服务器", "name": "办公室主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "", "location": "B1009", "status": "闲置", "purchase_or_source": "实验室设备明细1.xlsx 序54(第55行)；主机使用情况.xlsx 序32(第33行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-081", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "李双健", "location": "B1009", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序55(第56行)；主机使用情况.xlsx 序33(第34行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-082", "category": "显示与交互终端", "name": "显示器", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "张宇豪", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序56(第57行)；主机使用情况.xlsx 序34(第35行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-083", "category": "显示与交互终端", "name": "显示器", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "赵冀康", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序57(第58行)；主机使用情况.xlsx 序35(第36行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-084", "category": "显示与交互终端", "name": "显示器", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "李世新", "location": "B1005", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序58(第59行)；主机使用情况.xlsx 序36(第37行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-085", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "", "location": "", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序59(第60行)；主机使用情况.xlsx 序37(第38行)", "management_attr": "公用", "update_priority": "P0-冲突消歧", "notes": "管理属性：公用；跨表人员冲突：设备明细为“闲置”，主机表为“abbas采集数据”；跨表地点冲突：设备明细为“B1009”，主机表为“B1042”", "needs_update_reason": "核实实际使用人（设备明细记“闲置” vs 主机表记“abbas采集数据”）；核实实际存放房间（设备明细记“B1009” vs 主机表记“B1042”，请勿未经核实擅改楼栋）", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-086", "category": "计算主机与服务器", "name": "办公室主机", "brand_model": "", "spec": "单台式主机（CPU/GPU/内存待补录）", "quantity": 1, "unit": "台", "assignee": "", "location": "B1009", "status": "闲置", "purchase_or_source": "实验室设备明细1.xlsx 序60(第61行)；主机使用情况.xlsx 序38(第39行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；原表使用者栏标注“闲置”，可调配领用", "needs_update_reason": "建议在线补充CPU/GPU/内存配置与序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-087", "category": "显示与交互终端", "name": "小米平板 7 Pro", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "赵冀康", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序61(第62行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-088", "category": "显示与交互终端", "name": "小米平板 7 Pro", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "李林睿", "location": "B1002", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序62(第63行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-089", "category": "计算主机与服务器", "name": "5090服务器+显示器", "brand_model": "", "spec": "含RTX 5090级GPU+显示器（CPU/内存/硬盘待补录）", "quantity": 1, "unit": "套", "assignee": "", "location": "B1005", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序63(第64行)", "management_attr": "公用", "update_priority": "P0-核心算力待补录", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "公用5090服务器缺管理员/责任人，且需补录详细CPU、GPU卡数、内存、存储及远程访问管理信息", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-090", "category": "智能感知与实验传感", "name": "海克智动 B6A 空气质量检测仪", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序64(第65行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：海克智动 B6A空气质量检测仪", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-091", "category": "智能感知与实验传感", "name": "华为 AI 辅助健康传感器（毫米波雷达）", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序65(第66行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：毫米波雷达传感器（华为 AI 辅助健康传感器）", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-092", "category": "智能感知与实验传感", "name": "华为 AI 辅助健康传感器（毫米波雷达）", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序65(第66行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：毫米波雷达传感器（华为 AI 辅助健康传感器）", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-093", "category": "显示与交互终端", "name": "小米智能家庭屏10", "brand_model": "", "spec": "", "quantity": 1, "unit": "台", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序66(第67行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-094", "category": "智能感知与实验传感", "name": "HidrateSpark PRO 2 智能水杯", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序67(第68行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：HidrateSpark PRO 2 智能水杯 (621 毫升)", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-095", "category": "智能感知与实验传感", "name": "爱晖智能分药机", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序68(第69行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-096", "category": "智能感知与实验传感", "name": "HTC Noitom Hi5 动捕手套 + VIVE 3.0 追踪器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序69(第70行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：HTCNoitom Hi5动作捕捉手套智能虚拟现实设备3dVR眼镜ar手部定 VIVE 3.0追踪器", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-097", "category": "边缘计算与开发套件", "name": "亚博智能树莓派开发者套件", "brand_model": "", "spec": "", "quantity": 1, "unit": "套", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序70(第71行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-098", "category": "边缘计算与开发套件", "name": "亚博智能树莓派开发者套件", "brand_model": "", "spec": "", "quantity": 1, "unit": "套", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序70(第71行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-099", "category": "智能感知与实验传感", "name": "科立富无线紧急报警器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序71(第72行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-100", "category": "智能感知与实验传感", "name": "小米智能烟雾+燃气报警器", "brand_model": "", "spec": "", "quantity": 1, "unit": "套", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序72(第73行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-101", "category": "智能感知与实验传感", "name": "AI 智能睡眠监测垫", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序73(第74行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：AI智能睡眠监测垫心率呼吸率监测记录仪生命体征远程报警看护床垫", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-102", "category": "智能感知与实验传感", "name": "蓝牙人体存在感应器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序74(第75行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：蓝牙人体存在感应器感知流量统计红外人体雷达传感器二次开发SDK", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-103", "category": "智能感知与实验传感", "name": "蓝牙人体存在感应器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序74(第75行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：蓝牙人体存在感应器感知流量统计红外人体雷达传感器二次开发SDK", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-104", "category": "视觉采集与空间定位", "name": "YDLIDAR GS5线阵固态激光雷达传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序75(第76行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-105", "category": "智能感知与实验传感", "name": "欧姆龙医用款血压计", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序76(第77行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-106", "category": "智能感知与实验传感", "name": "ER2-S 单导联心电记录仪", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序77(第78行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：心电图心率检测仪家用心脏监测仪老人单导联心电记录仪ER2-S", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-107", "category": "智能感知与实验传感", "name": "小米蓝牙温湿度计3代", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序78(第79行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-108", "category": "智能感知与实验传感", "name": "安踏握力器计数握力计", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序79(第80行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-109", "category": "智能感知与实验传感", "name": "安踏握力器计数握力计", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序79(第80行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-110", "category": "智能感知与实验传感", "name": "小米智能八电极体脂秤S800", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序80(第81行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-111", "category": "智能感知与实验传感", "name": "小米智能八电极体脂秤S800", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序80(第81行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-112", "category": "智能感知与实验传感", "name": "乐普 PO6 指套血氧仪", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序81(第82行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：乐普血氧仪指夹式家用脉搏血氧饱和度检测仪指脉氧仪睡眠监测指环戒指 指套血氧仪PO6", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-113", "category": "智能感知与实验传感", "name": "WT901SDCL-BT50 IMU 惯导模块", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序82(第83行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：IMU惯导模块：WT901SDCL-BT50 WT901SDCL-BT50带存储功能", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-114", "category": "智能感知与实验传感", "name": "WT901SDCL-BT50 IMU 惯导模块", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序82(第83行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：IMU惯导模块：WT901SDCL-BT50 WT901SDCL-BT50带存储功能", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-115", "category": "智能感知与实验传感", "name": "Withings Sleep Analyzer", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序83(第84行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-116", "category": "智能感知与实验传感", "name": "深圳市科尔诺 环境监测仪器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序84(第85行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-117", "category": "智能感知与实验传感", "name": "红外传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序85(第86行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-118", "category": "智能感知与实验传感", "name": "红外传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序85(第86行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-119", "category": "移动存储介质", "name": "256G内存卡", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序86(第87行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-120", "category": "移动存储介质", "name": "256G内存卡", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序86(第87行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-121", "category": "边缘计算与开发套件", "name": "树莓派5开发板", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序87(第88行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-122", "category": "视觉采集与空间定位", "name": "海康威视 3摄像头+录像机+2T硬盘套装", "brand_model": "", "spec": "", "quantity": 1, "unit": "套", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序88(第89行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；含3台海康摄像头+录像机+2T硬盘，按1套安防视觉采集系统登记；已修正旧表误归入“存储介质”问题；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：3海康威视摄像头+录像机+希捷硬盘2T", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-123", "category": "视觉采集与空间定位", "name": "CS30双频RGB-D ToF深度相机", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序89(第90行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-124", "category": "智能感知与实验传感", "name": "麦克风阵列", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序90(第91行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-125", "category": "智能感知与实验传感", "name": "麦克风阵列", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序90(第91行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-126", "category": "智能感知与实验传感", "name": "蓝牙门磁传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序91(第92行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-127", "category": "智能感知与实验传感", "name": "蓝牙门磁传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序91(第92行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-128", "category": "智能感知与实验传感", "name": "蓝牙门磁传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序91(第92行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-129", "category": "智能感知与实验传感", "name": "蓝牙门磁传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序91(第92行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-130", "category": "智能感知与实验传感", "name": "蓝牙门磁传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序91(第92行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：蓝牙门磁传感器门窗开合报警器门磁感应器HA系统二次开发协议SDK", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-131", "category": "智能感知与实验传感", "name": "Sensirion SCD4x系列", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序92(第93行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-132", "category": "智能感知与实验传感", "name": "Sensirion SCD4x系列", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序92(第93行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-133", "category": "智能感知与实验传感", "name": "Gravity: 五合一环境传感器", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序93(第94行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-134", "category": "智能感知与实验传感", "name": "小米无线开关（Zigbee 3.0）", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序94(第95行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-135", "category": "智能感知与实验传感", "name": "Xsens DOT 可穿戴惯性传感器套装", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序95(第96行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：Xsens DOT 可穿戴传感器 XS-T02 Xsens DOT XS-DOT-SET-02", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-136", "category": "智能感知与实验传感", "name": "华为手环 9", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序96(第97行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-137", "category": "边缘计算与开发套件", "name": "Mixtile GENA 可穿戴设备开发平台", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序97(第98行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-138", "category": "智能感知与实验传感", "name": "NeuroSky TGAM 脑电波采集套件", "brand_model": "", "spec": "", "quantity": 1, "unit": "套", "assignee": "Huzaifa", "location": "B1011", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序98(第99行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；组合/套装按1套登记，不拆算重复计入主表条数；原表完整名称：TGAM脑电波传感器脑机接口脑波模块套件采集专注力监测Neurosky EEG 金牛座硅胶头环套件+适配器 (升级款)", "needs_update_reason": "", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-139", "category": "边缘计算与开发套件", "name": "ESP32-S3 AI 智能摄像头模块", "brand_model": "", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序99(第100行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用；原表完整名称：ESP32-S3 AI智能摄像头模块（红外夜视、边缘AI计算） 支持TensorFlow、OpenCV、YOLO等边缘计算框架，提供HomeAssistant接入教程", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-140", "category": "计算主机与服务器", "name": "Mac mini", "brand_model": "", "spec": "Apple Mac mini（M系列芯片/内存/SSD待补录）", "quantity": 1, "unit": "台", "assignee": "李林睿", "location": "A1005", "status": "在用", "purchase_or_source": "实验室设备明细1.xlsx 序100(第101行)", "management_attr": "公用", "update_priority": "P1-位置与责任人核实", "notes": "管理属性：公用；原表标注日期：2026-10-15；据最新《实验室设备明细1.xlsx》(2026-10-15 00:13:25)更新：使用人补录为“李林睿（2026-10-15）”", "needs_update_reason": "确认当前实际存放点仍在A1005，还是已随同日领用的显示器(ZNKJ-078)迁至1007，并补芯片/内存规格", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-141", "category": "智能感知与实验传感", "name": "Redmi note14手机", "brand_model": "Redmi note14", "spec": "", "quantity": 1, "unit": "件", "assignee": "", "location": "A1042", "status": "待核实", "purchase_or_source": "实验室设备明细1.xlsx 序101(第102行)", "management_attr": "公用", "update_priority": "P2-公用设备认领", "notes": "管理属性：公用", "needs_update_reason": "实验室公用设备（当前登记于A1042），请补充具体保管责任人或当前实际使用人", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-142", "category": "计算主机与服务器", "name": "主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "范誉铭", "location": "B1002", "status": "在用", "purchase_or_source": "主机使用情况.xlsx 序39(第40行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表附注：共计7台（批次小计提示，不重复计入总数）；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-143", "category": "计算主机与服务器", "name": "主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "常艳锐", "location": "B1002", "status": "在用", "purchase_or_source": "主机使用情况.xlsx 序40(第41行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-144", "category": "计算主机与服务器", "name": "主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "宫铭阳", "location": "B1007", "status": "在用", "purchase_or_source": "主机使用情况.xlsx 序41(第42行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-145", "category": "计算主机与服务器", "name": "主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "王富凯", "location": "B1002", "status": "在用", "purchase_or_source": "主机使用情况.xlsx 序42(第43行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-146", "category": "计算主机与服务器", "name": "主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "", "location": "B1009", "status": "闲置", "purchase_or_source": "主机使用情况.xlsx 序43(第44行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN；闲置主机领用时请同步更新使用人与房间", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-147", "category": "计算主机与服务器", "name": "主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "", "location": "B1009", "status": "闲置", "purchase_or_source": "主机使用情况.xlsx 序44(第45行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN；闲置主机领用时请同步更新使用人与房间", "updated_by": "", "updated_at": ""}, {"id": "ZNKJ-148", "category": "计算主机与服务器", "name": "主机+显示器", "brand_model": "", "spec": "台式主机+配套显示器（CPU/GPU/内存待补录）", "quantity": 1, "unit": "套", "assignee": "", "location": "B1009", "status": "闲置", "purchase_or_source": "主机使用情况.xlsx 序45(第46行)", "management_attr": "公用", "update_priority": "P3-常规补录SN", "notes": "管理属性：公用；仅见于《主机使用情况.xlsx》补充段（未列入设备明细表），已合并纳入总台账；原表使用者栏标注“闲置”，存放于B1009可调配领用；组合设备按1套登记", "needs_update_reason": "建议在线补充主机CPU/GPU/内存参数及序列号SN；闲置主机领用时请同步更新使用人与房间", "updated_by": "", "updated_at": ""}], "pending_updates": [{"id": "UPD-01", "priority": "P0-紧急冲突", "category": "跨表使用人冲突", "item_ids": ["ZNKJ-037"], "item_count": 1, "equipment": "办公室主机+显示器（B1002）", "current_state": "《实验室设备明细》记为“美化”，《主机使用情况》记为“安梓康”，当前使用人暂留空", "action_required": "请 B1002 相关同学核实该台主机当前实际使用人并在线更新", "target_room_or_owner": "B1002 / 美化、安梓康", "title": "跨表使用人冲突", "count": 1, "action": "请 B1002 相关同学核实该台主机当前实际使用人并在线更新", "detail": "请 B1002 相关同学核实该台主机当前实际使用人并在线更新", "id_range": "ZNKJ-037"}, {"id": "UPD-02", "priority": "P0-紧急冲突", "category": "跨表人员与地点双重冲突", "item_ids": ["ZNKJ-085"], "item_count": 1, "equipment": "办公室主机（原明细序59 / 主机表序37）", "current_state": "《实验室设备明细》记为“闲置 / B1009”，《主机使用情况》记为“abbas采集数据 / B1042”", "action_required": "核实该主机目前是在 B1009 闲置还是在 B1042/A1042 供 Abbas 采集数据使用，补充准确房间与状态", "target_room_or_owner": "B1009、B1042 / Abbas", "title": "跨表人员与地点双重冲突", "count": 1, "action": "核实该主机目前是在 B1009 闲置还是在 B1042/A1042 供 Abbas 采集数据使用，补充准确房间与状态", "detail": "核实该主机目前是在 B1009 闲置还是在 B1042/A1042 供 Abbas 采集数据使用，补充准确房间与状态", "id_range": "ZNKJ-085"}, {"id": "UPD-03", "priority": "P0-核心算力待补录", "category": "服务器责任人与硬件规格缺失", "item_ids": ["ZNKJ-089"], "item_count": 1, "equipment": "5090服务器+显示器（B1005）", "current_state": "仅登记房间 B1005 及“公用”，无管理员/使用人，无具体 CPU/GPU卡数/内存/存储及IP说明", "action_required": "指定服务器保管/运维责任人，补录完整硬件配置（GPU数量、CPU、RAM、SSD）及共享使用规范", "target_room_or_owner": "B1005 服务器管理员", "title": "服务器责任人与硬件规格缺失", "count": 1, "action": "指定服务器保管/运维责任人，补录完整硬件配置（GPU数量、CPU、RAM、SSD）及共享使用规范", "detail": "指定服务器保管/运维责任人，补录完整硬件配置（GPU数量、CPU、RAM、SSD）及共享使用规范", "id_range": "ZNKJ-089"}, {"id": "UPD-04", "priority": "P1-新购入库核实", "category": "新购8类14台套设备待验收入库与落位", "item_ids": ["ZNKJ-001", "ZNKJ-002", "ZNKJ-003", "ZNKJ-004", "ZNKJ-005", "ZNKJ-006", "ZNKJ-007", "ZNKJ-008", "ZNKJ-009", "ZNKJ-010", "ZNKJ-011", "ZNKJ-012", "ZNKJ-013", "ZNKJ-014"], "item_count": 14, "equipment": "RealSense相机×8、Insta360 X4×1、UWB定位系统×1套、Jetson AGX Orin×1、树莓派5×2、拓竹X1C 3D打印机×1", "current_state": "源自《智能空间组-设备购买.docx》，使用人、存放位置、序列号SN、购置单价与验收状态均为空（另含11件UWB/AMS子配件）", "action_required": "按实物到货情况逐件贴标核验，填写入库房间/柜位、领用人或保管人、出厂SN及购置金额", "target_room_or_owner": "采购经办人 / 实验室资产管理员", "title": "新购8类14台套设备待验收入库与落位", "count": 14, "action": "按实物到货情况逐件贴标核验，填写入库房间/柜位、领用人或保管人、出厂SN及购置金额", "detail": "按实物到货情况逐件贴标核验，填写入库房间/柜位、领用人或保管人、出厂SN及购置金额", "id_range": "ZNKJ-001～014"}, {"id": "UPD-05", "priority": "P1-位置与责任人核实", "category": "2026-10-15 最新领用设备位置联动确认", "item_ids": ["ZNKJ-078", "ZNKJ-140"], "item_count": 2, "equipment": "显示器（ZNKJ-078，1007）+ Mac mini（ZNKJ-140，A1005）", "current_state": "2026-10-15 李林睿先后登记领用闲置显示器（记于1007，缺楼栋前缀）与 Mac mini（明细1更新使用人，地点仍为A1005）", "action_required": "请李林睿确认：1) 1007 具体楼栋前缀（如B1007）；2) Mac mini 是否已移至 1007 与该显示器配套使用", "target_room_or_owner": "李林睿（1007 / A1005）", "title": "2026-10-15 最新领用设备位置联动确认", "count": 2, "action": "请李林睿确认：1) 1007 具体楼栋前缀（如B1007）；2) Mac mini 是否已移至 1007 与该显示器配套使用", "detail": "请李林睿确认：1) 1007 具体楼栋前缀（如B1007）；2) Mac mini 是否已移至 1007 与该显示器配套使用", "id_range": "ZNKJ-078、ZNKJ-140"}, {"id": "UPD-06", "priority": "P1-位置与责任人核实", "category": "多地点拆分设备与楼栋前缀核对", "item_ids": ["ZNKJ-050", "ZNKJ-051", "ZNKJ-059", "ZNKJ-060", "ZNKJ-061", "ZNKJ-062", "ZNKJ-063", "ZNKJ-064", "ZNKJ-065", "ZNKJ-066", "ZNKJ-067", "ZNKJ-068", "ZNKJ-069", "ZNKJ-070"], "item_count": 14, "equipment": "小米显示屏×2（B1009/A1042）、小米插排×12（1005×3 / 1002×6 / 1045×3）", "current_state": "小米显示屏缺具体责任人；12个插排原地点列写B1009但使用者栏写分布于1005/1002/1045，且缺A/B楼栋字母", "action_required": "补齐 1005/1002/1045 的 A/B 楼栋前缀，确认小米显示屏×2与各房间插排在位情况", "target_room_or_owner": "A1042、B1009、1002、1005、1045 各房间负责人", "title": "多地点拆分设备与楼栋前缀核对", "count": 14, "action": "补齐 1005/1002/1045 的 A/B 楼栋前缀，确认小米显示屏×2与各房间插排在位情况", "detail": "补齐 1005/1002/1045 的 A/B 楼栋前缀，确认小米显示屏×2与各房间插排在位情况", "id_range": "ZNKJ-050～051、ZNKJ-059～070"}, {"id": "UPD-07", "priority": "P2-公用设备认领", "category": "A1042/B1001/B1009 实验室公用传感器与设备补充保管责任人", "item_ids": ["ZNKJ-016", "ZNKJ-017", "ZNKJ-018", "ZNKJ-019", "ZNKJ-090", "ZNKJ-091", "ZNKJ-092", "ZNKJ-093", "ZNKJ-094", "ZNKJ-095", "ZNKJ-096", "ZNKJ-097", "ZNKJ-098", "ZNKJ-099", "ZNKJ-100", "ZNKJ-101", "ZNKJ-102", "ZNKJ-103", "ZNKJ-104", "ZNKJ-105", "ZNKJ-106", "ZNKJ-107", "ZNKJ-108", "ZNKJ-109", "ZNKJ-110", "ZNKJ-111", "ZNKJ-112", "ZNKJ-113", "ZNKJ-114", "ZNKJ-115", "ZNKJ-116", "ZNKJ-117", "ZNKJ-118", "ZNKJ-119", "ZNKJ-120", "ZNKJ-121", "ZNKJ-122", "ZNKJ-123", "ZNKJ-124", "ZNKJ-125", "ZNKJ-126", "ZNKJ-127", "ZNKJ-128", "ZNKJ-129", "ZNKJ-130", "ZNKJ-131", "ZNKJ-132", "ZNKJ-133", "ZNKJ-134", "ZNKJ-135", "ZNKJ-136", "ZNKJ-137", "ZNKJ-139", "ZNKJ-141"], "item_count": 54, "equipment": "A1042 智能感知/健康监测/开发板/相机套件（49件）及 B1001/B1009 打印机、冰箱、咖啡机、折叠床（5件）", "current_state": "均仅标注“公用”及所在房间号，当前使用人/保管责任人空白", "action_required": "在在线表格中为每件公用实验器材补充具体项目组使用人或房间保管责任人（在库未领用可填“在库待领用+保管人”）", "target_room_or_owner": "A1042 实验平台负责人、B1001/B1009 房间管理员", "title": "A1042/B1001/B1009 实验室公用传感器与设备补充保管责任人", "count": 54, "action": "在在线表格中为每件公用实验器材补充具体项目组使用人或房间保管责任人（在库未领用可填“在库待领用+保管人”）", "detail": "在在线表格中为每件公用实验器材补充具体项目组使用人或房间保管责任人（在库未领用可填“在库待领用+保管人”）", "id_range": "ZNKJ-016～019、ZNKJ-090～137、ZNKJ-139、ZNKJ-141"}, {"id": "UPD-08", "priority": "P2-主机硬件规格补录", "category": "39台套办公室主机/工作站补充硬件配置与闲置领用登记", "item_ids": ["ZNKJ-023", "ZNKJ-024", "ZNKJ-025", "ZNKJ-026", "ZNKJ-027", "ZNKJ-028", "ZNKJ-029", "ZNKJ-031", "ZNKJ-032", "ZNKJ-033", "ZNKJ-034", "ZNKJ-035", "ZNKJ-036", "ZNKJ-038", "ZNKJ-039", "ZNKJ-040", "ZNKJ-041", "ZNKJ-042", "ZNKJ-043", "ZNKJ-071", "ZNKJ-072", "ZNKJ-073", "ZNKJ-074", "ZNKJ-075", "ZNKJ-076", "ZNKJ-077", "ZNKJ-079", "ZNKJ-080", "ZNKJ-081", "ZNKJ-086", "ZNKJ-142", "ZNKJ-143", "ZNKJ-144", "ZNKJ-145", "ZNKJ-146", "ZNKJ-147", "ZNKJ-148"], "item_count": 37, "equipment": "在用主机 32 台套 + B1009 闲置主机 5 台套（ZNKJ-080、086、146、147、148）", "current_state": "已有明确使用人或闲置地点，但全部缺少 CPU、GPU显卡、内存、硬盘规格及学校固定资产号/SN", "action_required": "各主机使用人在在线表补充本机 CPU/GPU/RAM 配置；B1009 5台闲置主机后续若有同学领用请直接更新使用人与目标房间", "target_room_or_owner": "全体在用主机使用人 / B1009 保管人", "title": "39台套办公室主机/工作站补充硬件配置与闲置领用登记", "count": 37, "action": "各主机使用人在在线表补充本机 CPU/GPU/RAM 配置；B1009 5台闲置主机后续若有同学领用请直接更新使用人与目标房间", "detail": "各主机使用人在在线表补充本机 CPU/GPU/RAM 配置；B1009 5台闲置主机后续若有同学领用请直接更新使用人与目标房间", "id_range": "ZNKJ-023～029、ZNKJ-031～036、ZNKJ-038～043 等（共37项）"}], "reconciliation_notes": ["【统一计数基准（148条主记录）】以单台/单套为标准台账单元：`新购清单 14 台套 (ZNKJ-001~014)` + `实验室设备明细1 展开 127 台套件 (ZNKJ-015~141)` + `主机使用情况表独有补充 7 套 (ZNKJ-142~148)` = **148 条唯一台账记录**（对应合并去重后 116 个独立条目批次）。原组合登记项（如 31 套“主机/服务器+显示器”、UWB定位系统1套含4基站6标签、3D打印机含AMS）保持按套管理，不重复虚增主表条数。", "【跨表 38 条重复记录精准去重】《主机使用情况.xlsx》共 45 行（含 39 台套主机 + 6 台独立显示器，表内附注“共计20台/12台/7台”正好对应三批共 39 台主机）：其中序 1~22 对应《实验室设备明细》序 9~30，序 23~38 对应明细序 45~60，共 **38 条完全重叠记录仅计 1 次**；序 39~45 共 **7 套“主机+显示器”**（范誉铭、常艳锐、宫铭阳、王富凯 4 套在用 + B1009 3 套闲置）仅见于主机表，作为补充资产纳入。", "【最新增量文件双向合并（关键发现）】检查文件修改时间发现：《实验室设备明细1.xlsx》（`2026-10-15 00:13:25`）晚于《智能空间组_设备登记表_2026-10-15更新.xlsx》（`2026-10-14 23:22:28`）约 51 分钟。逐行比对《明细》与《明细1》101 行记录，唯一差异为第 101 行（序 100 `Mac mini`，`ZNKJ-140`，`A1005`）新增使用者 **`李林睿（2026-10-15）`**；同时 10-15 更新台账已记录李林睿于同日领用闲置显示器 `ZNKJ-078` 至 `1007`。本次汇总将两处增量更新完整合入（`在用` 数由 54 增至 **55**，`待核实` 由 86 降至 **85**），并提示核对 Mac mini 是否已随显示器移至 1007。", "【跨表人员补充与冲突保留待核实】1) `ZNKJ-076`（B1011 办公室主机+显示器）：设备明细使用人为空，已采用《主机使用情况》序 28 补充为“**美化**”（在用）；2) `ZNKJ-037`（B1002 办公室主机+显示器）：明细记“美化” vs 主机表记“安梓康”，保留冲突标记为 `待核实`；3) `ZNKJ-085`（办公室主机）：明细记“闲置 / B1009” vs 主机表记“abbas采集数据 / B1042”，使用人与位置均留空标记为 `待核实`，待现场确认。", "【分类体系标准化修正与姓名规范化】修正了旧脚本按关键字“硬盘”将 `ZNKJ-127`（`3海康威视摄像头+录像机+希捷硬盘2T`）误归入“存储介质”的问题，将其归正至“视觉采集与空间定位”；并将原新购表与存量表的 11 个零散分类统一收敛为 **8 大标准资产类别**；同时将大小写不一的 `huzaifa` / `Huzaifa`（涉及 ZNKJ-020、029、048、138 共 4 件设备）统一规范为 `Huzaifa`，并去除 `宫铭阳 ` 尾部多余空格。"], "sources_analyzed": [{"file": "智能空间组-设备购买.docx", "relative_path": "智能空间组-设备购买.docx", "mtime": "2026-10-08 21:19:51", "size_bytes": 21454, "raw_row_count": 8, "expanded_unit_count": 14, "role": "新购设备源清单（基准批次1）", "notes": "含1张采购清单表（8项采购条目，展开为14台/套主设备 ZNKJ-001~014，另含UWB基站×4、标签×6、AMS×1共11件配套子件）；无单价金额。"}, {"file": "智能空间组_设备登记表.xlsx", "relative_path": "outputs\\equipment-register-20261013\\智能空间组_设备登记表.xlsx", "mtime": "2026-10-12 22:59:41", "size_bytes": 39552, "raw_row_count": 14, "expanded_unit_count": 14, "role": "首版台账（2026-10-13新购建账）", "notes": "将《智能空间组-设备购买.docx》展开为 ZNKJ-001~014 标准台账及11件套装配件明细，全部处于待核实状态。"}, {"file": "实验室设备明细.xlsx", "relative_path": "实验室设备明细.xlsx", "mtime": "2026-10-14 18:39:57", "size_bytes": 16729, "raw_row_count": 101, "expanded_unit_count": 127, "role": "实验室存量设备主清单（初版）", "notes": "Sheet1 含 101 条记录（数量合计 127 台/套/件），Sheet2 仅表头无数据；已被 2026-10-15 00:13:25 的《实验室设备明细1.xlsx》增量更新替代。"}, {"file": "主机使用情况.xlsx", "relative_path": "主机使用情况.xlsx", "mtime": "2026-10-14 18:39:57", "size_bytes": 11041, "raw_row_count": 45, "expanded_unit_count": 45, "role": "主机与显示器专项核对及补充清单", "notes": "Sheet1 含 45 条记录（39台套主机 + 6台独立显示器；备注“共计20台/12台/7台”对应三批共39台主机）。其中序1~38与设备明细重叠（含1条人员补充、2条冲突），序39~45为独有新增的7套主机+显示器（ZNKJ-142~148）。"}, {"file": "智能空间组_设备登记表_2026-10-15更新.xlsx", "relative_path": "outputs\\equipment-register-20261015\\智能空间组_设备登记表_2026-10-15更新.xlsx", "mtime": "2026-10-14 23:22:28", "size_bytes": 68265, "raw_row_count": 148, "expanded_unit_count": 148, "role": "前次合并台账（含显示器领用记录）", "notes": "合并新购14 + 明细127 + 主机表独有7 = 148条记录（ZNKJ-001~148），并登记 2026-10-15 李林睿领用闲置显示器 ZNKJ-078 至 1007；生成时间早于《实验室设备明细1.xlsx》约51分钟。"}, {"file": "实验室设备明细1.xlsx", "relative_path": "实验室设备明细1.xlsx", "mtime": "2026-10-15 00:13:25", "size_bytes": 17613, "raw_row_count": 101, "expanded_unit_count": 127, "role": "实验室存量设备主清单（最新增量版）", "notes": "全工作区最新修改的原始数据文件（2026-10-15 00:13:25）。与《实验室设备明细.xlsx》逐行比对仅第101行（序100 Mac mini，对应 ZNKJ-140）新增使用者“李林睿（2026-10-15）”，本次汇总已将其与 2026-10-15 台账中的 ZNKJ-078 显示器领用记录双向合并。"}], "changelog": []}</script>
+  <script>
+    const CONFIGURED_API_BASE = "";
+    const LOCAL_STORAGE_KEY = "znkj_equipment_register_v20261125";
+    const OPERATOR_KEY = "znkj_equipment_operator";
+
+    let STATE = JSON.parse(document.getElementById("initial-equipment-data").textContent);
+    let API_BASE = "";
+    let LIVE_CONNECTED = false;
+    let QUICK_FILTER = "all";
+    let SESSION_EDITED_IDS = new Set();
+    let LOCAL_CHANGELOG = [];
+    const DEBOUNCE_TIMERS = {};
+
+    function escHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function getOperator() {
+      const v = document.getElementById("operatorInput").value.trim();
+      if (v) localStorage.setItem(OPERATOR_KEY, v);
+      return v || "组内成员";
+    }
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          all_items: STATE.all_items,
+          hosts: STATE.hosts,
+          changelog: STATE.changelog,
+          editedIds: Array.from(SESSION_EDITED_IDS)
+        }));
+      } catch (e) {}
+    }
+
+    function mergeLocalBackupIfOffline() {
+      if (LIVE_CONNECTED) return;
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.all_items) && parsed.all_items.length >= STATE.all_items.length) {
+          STATE.all_items = parsed.all_items;
+          if (Array.isArray(parsed.hosts) && parsed.hosts.length) STATE.hosts = parsed.hosts;
+          if (Array.isArray(parsed.changelog)) STATE.changelog = parsed.changelog;
+          if (Array.isArray(parsed.editedIds)) parsed.editedIds.forEach(id => SESSION_EDITED_IDS.add(id));
+        }
+      } catch (e) {}
+    }
+
+    async function detectLiveBackend() {
+      const candidates = [];
+      if (location.protocol.startsWith("http") && !location.hostname.endsWith("github.io")) {
+        candidates.push("");
+      }
+      if (CONFIGURED_API_BASE) candidates.push(CONFIGURED_API_BASE);
+
+      const badge = document.getElementById("syncStatusBadge");
+      for (const base of candidates) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2800);
+          const resp = await fetch(base + "/api/state", { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (resp.ok) {
+            const fresh = await resp.json();
+            if (fresh && Array.isArray(fresh.all_items)) {
+              STATE = fresh;
+              API_BASE = base;
+              LIVE_CONNECTED = true;
+              badge.className = "sync-badge";
+              badge.textContent = "🟢 实时云端协同已连接（修改直接同步入库）";
+              refreshAllViews();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+      LIVE_CONNECTED = false;
+      mergeLocalBackupIfOffline();
+      badge.className = "sync-badge local-mode";
+      badge.textContent = "🔵 在线免登录版（自动本地保存 + 支持一键导出Excel/复制回执）";
+      refreshAllViews();
+    }
+
+    function populateCategoryDropdown() {
+      const sel = document.getElementById("categoryFilter");
+      const cats = Array.from(new Set((STATE.all_items || []).map(x => x.category || "未分类")));
+      sel.innerHTML = '<option value="">全部设备类别 (' + cats.length + '类)</option>' +
+        cats.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
+    }
+
+    function recomputeKpis() {
+      const items = STATE.all_items || [];
+      let totalQty = 0, inUse = 0, idle = 0, pending = 0;
+      for (const it of items) {
+        totalQty += Number(it.quantity || 1) || 1;
+        if (it.status === "在用") inUse++;
+        else if (["闲置", "公用", "共享"].includes(it.status)) idle++;
+        if (it.status === "待核实") pending++;
+      }
+      document.getElementById("kpiTotalRecords").textContent = items.length;
+      document.getElementById("kpiTotalQty").textContent = totalQty;
+      document.getElementById("kpiInUse").textContent = inUse;
+      document.getElementById("kpiIdle").textContent = idle;
+      document.getElementById("kpiPending").textContent = pending;
+      document.getElementById("kpiHosts").textContent = (STATE.hosts || []).length;
+      document.getElementById("kpiEdits").textContent = (STATE.changelog || []).length;
+      document.getElementById("totalCountSpan").textContent = items.length;
+    }
+
+    function setQuickFilter(qf) {
+      QUICK_FILTER = qf;
+      document.querySelectorAll(".pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.qf === qf);
+      });
+      renderItemsTable();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".sheet-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      ["items", "pending", "hosts", "overview"].forEach(t => {
+        document.getElementById("tab-" + t).style.display = (t === tab) ? "block" : "none";
+      });
+      if (tab === "pending") renderPendingView();
+      if (tab === "hosts") renderHostsTable();
+      if (tab === "overview") renderOverview();
+    }
+
+    function renderItemsTable() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const statuses = ["在用", "闲置", "公用", "待核实", "借出", "维修/报废"];
+
+      const filtered = (STATE.all_items || []).filter(it => {
+        if (cat && it.category !== cat) return false;
+        const isPending = it.status === "待核实" || (it.needs_update_reason && !it.updated_at) || (!it.assignee && it.status === "在用");
+        if (QUICK_FILTER === "pending" && !isPending) return false;
+        if (QUICK_FILTER === "inuse" && it.status !== "在用") return false;
+        if (QUICK_FILTER === "idle" && !["闲置", "公用", "共享"].includes(it.status)) return false;
+        if (QUICK_FILTER === "edited" && !SESSION_EDITED_IDS.has(it.id) && !it.updated_at) return false;
+        if (q) {
+          const hay = [it.id, it.category, it.name, it.brand_model, it.spec, it.assignee, it.location, it.status, it.notes, it.needs_update_reason].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("filteredCount").textContent = filtered.length;
+
+      const htmlRows = filtered.map((it, idx) => {
+        const isEdited = SESSION_EDITED_IDS.has(it.id) || Boolean(it.updated_at);
+        const isPending = it.status === "待核实" || (it.needs_update_reason && !it.updated_at);
+        const rowCls = isEdited ? "row-edited" : (isPending ? "row-pending" : "");
+        const warnAssignee = (!it.assignee && it.status !== "闲置" && it.status !== "公用") ? "placeholder-warn" : "";
+        const warnLoc = (!it.location) ? "placeholder-warn" : "";
+
+        const opts = statuses.map(s => `<option value="${s}" ${it.status === s ? "selected" : ""}>${s}</option>`).join("");
+        const extraOpts = statuses.includes(it.status) ? "" : `<option value="${escHtml(it.status)}" selected>${escHtml(it.status)}</option>`;
+
+        return `<tr class="${rowCls}" data-id="${escHtml(it.id)}">
+          <td style="color:#94a3b8;text-align:center;">${idx + 1}</td>
+          <td><span class="id-code">${escHtml(it.id)}</span></td>
+          <td><span class="cat-tag">${escHtml(it.category)}</span></td>
+          <td>
+            <div style="font-weight:600;color:#0f172a;">${escHtml(it.name)}</div>
+            ${it.needs_update_reason ? `<span class="reason-badge">⚠️ ${escHtml(it.needs_update_reason)}</span>` : ""}
+          </td>
+          <td style="color:#475569;font-size:12px;">${escHtml(it.brand_model || "—")}</td>
+          <td style="text-align:center;font-weight:600;">${escHtml(it.quantity)}${escHtml(it.unit || "件")}</td>
+          <td>
+            <input class="cell-input ${warnAssignee}" type="text" value="${escHtml(it.assignee)}" placeholder="点击填使用人"
+              oninput="scheduleUpdate('item','${escHtml(it.id)}','assignee',this.value)" />
+          </td>
+          <td>
+            <input class="cell-input ${warnLoc}" type="text" list="roomSuggestions" value="${escHtml(it.location)}" placeholder="点击填房间"
+              oninput="scheduleUpdate('item','${escHtml(it.id)}','location',this.value)" />
+          </td>
+          <td>
+            <select class="cell-select status-pill status-${escHtml(it.status)}"
+              onchange="this.className='cell-select status-pill status-'+this.value; scheduleUpdate('item','${escHtml(it.id)}','status',this.value,true)">
+              ${opts}${extraOpts}
+            </select>
+          </td>
+          <td>
+            <input class="cell-input" type="text" value="${escHtml(it.spec)}" placeholder="补充SN或配置"
+              oninput="scheduleUpdate('item','${escHtml(it.id)}','spec',this.value)" />
+          </td>
+          <td>
+            <input class="cell-input" type="text" value="${escHtml(it.notes)}" placeholder="补充备注"
+              oninput="scheduleUpdate('item','${escHtml(it.id)}','notes',this.value)" />
+          </td>
+        </tr>`;
+      });
+
+      document.getElementById("itemsTbody").innerHTML = htmlRows.join("") ||
+        `<tr><td colspan="11" style="text-align:center;padding:36px;color:#94a3b8;">没有符合筛选条件的设备记录</td></tr>`;
+    }
+
+    function renderHostsTable() {
+      const q = (document.getElementById("hostSearchInput").value || "").trim().toLowerCase();
+      const statuses = ["在用", "闲置", "公用", "待核实", "维修/报废"];
+      const list = (STATE.hosts || []).filter(h => {
+        if (!q) return true;
+        return [h.id, h.name, h.specs, h.assignee, h.location, h.status, h.notes].join(" ").toLowerCase().includes(q);
+      });
+      document.getElementById("hostCountLabel").textContent = list.length;
+
+      document.getElementById("hostsTbody").innerHTML = list.map((h, i) => {
+        const opts = statuses.map(s => `<option value="${s}" ${h.status === s ? "selected" : ""}>${s}</option>`).join("");
+        return `<tr>
+          <td style="color:#94a3b8;text-align:center;">${i + 1}</td>
+          <td><span class="id-code">${escHtml(h.id)}</span></td>
+          <td style="font-weight:600;">${escHtml(h.name)}</td>
+          <td>
+            <input class="cell-input" type="text" value="${escHtml(h.specs)}" placeholder="补充CPU/GPU/内存规格"
+              oninput="scheduleUpdate('host','${escHtml(h.id)}','specs',this.value)" />
+          </td>
+          <td>
+            <input class="cell-input" type="text" value="${escHtml(h.assignee)}" placeholder="填写使用人"
+              oninput="scheduleUpdate('host','${escHtml(h.id)}','assignee',this.value)" />
+          </td>
+          <td>
+            <input class="cell-input" type="text" list="roomSuggestions" value="${escHtml(h.location)}" placeholder="填写房间"
+              oninput="scheduleUpdate('host','${escHtml(h.id)}','location',this.value)" />
+          </td>
+          <td>
+            <select class="cell-select status-pill status-${escHtml(h.status)}"
+              onchange="scheduleUpdate('host','${escHtml(h.id)}','status',this.value,true)">
+              ${opts}
+            </select>
+          </td>
+          <td>
+            <input class="cell-input" type="text" value="${escHtml(h.notes)}" placeholder="补充备注"
+              oninput="scheduleUpdate('host','${escHtml(h.id)}','notes',this.value)" />
+          </td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;padding:30px;color:#94a3b8;">暂无主机记录</td></tr>`;
+    }
+
+    function renderPendingView() {
+      const groups = STATE.pending_updates || [];
+      const pendingItems = (STATE.all_items || []).filter(it =>
+        it.status === "待核实" || Boolean(it.needs_update_reason)
+      ).sort((a, b) => String(a.update_priority || "Z").localeCompare(String(b.update_priority || "Z")));
+      const box = document.getElementById("pendingContainer");
+      if (!pendingItems.length && !groups.length) {
+        box.innerHTML = `<div style="padding:24px;color:#047857;font-weight:600;">🎉 所有待核对设备均已完成认领与确认！</div>`;
+        return;
+      }
+      const groupHtml = groups.length ? `
+        <div style="grid-column:1 / -1;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;margin-bottom:4px;">
+          <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">📌 重点核对专项汇总（共 ${groups.length} 类事项）</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;">
+            ${groups.map(g => `
+              <div style="background:#fff;border:1px solid #dbeafe;border-radius:6px;padding:8px 10px;font-size:12px;">
+                <div style="font-weight:700;color:#0f172a;">[${escHtml(g.priority || g.id)}] ${escHtml(g.title || g.category)} (${escHtml(g.id_range || "")})</div>
+                <div style="color:#475569;margin-top:3px;">${escHtml(g.action_required || g.detail || "")}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>` : "";
+
+      box.innerHTML = groupHtml + pendingItems.map(it => `
+        <div class="pending-card">
+          <h4>
+            <span><span class="id-code">${escHtml(it.id)}</span> ${escHtml(it.name)}</span>
+            <span class="cat-tag">${escHtml(it.update_priority || it.status)}</span>
+          </h4>
+          <div style="font-size:12px;color:#92400e;">
+            待办：${escHtml(it.needs_update_reason || it.notes || "使用人或位置待核实")}
+          </div>
+          <div class="quick-claim-row">
+            <input id="claim_u_${escHtml(it.id)}" type="text" value="${escHtml(it.assignee)}" placeholder="确认使用人/保管人" />
+            <input id="claim_l_${escHtml(it.id)}" type="text" list="roomSuggestions" value="${escHtml(it.location)}" placeholder="确认房间号(如B1002)" />
+            <button class="btn btn-primary" onclick="quickClaim('${escHtml(it.id)}')">确认更新</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function quickClaim(id) {
+      const u = document.getElementById("claim_u_" + id).value.trim();
+      const l = document.getElementById("claim_l_" + id).value.trim();
+      const newStatus = (u === "闲置") ? "闲置" : (u === "公用" ? "公用" : (u ? "在用" : "待核实"));
+      const cleanUser = (u === "闲置" || u === "公用") ? "" : u;
+      await applyUpdate("item", id, {
+        assignee: cleanUser,
+        location: l,
+        status: newStatus,
+        needs_update_reason: ""
+      });
+      renderPendingView();
+      renderItemsTable();
+    }
+
+    function renderOverview() {
+      const byCat = new Map();
+      for (const it of (STATE.all_items || [])) {
+        const c = it.category || "未分类";
+        if (!byCat.has(c)) byCat.set(c, { count: 0, qty: 0, inUse: 0, idle: 0, pending: 0 });
+        const g = byCat.get(c);
+        g.count++;
+        g.qty += Number(it.quantity || 1) || 1;
+        if (it.status === "在用") g.inUse++;
+        else if (["闲置", "公用", "共享"].includes(it.status)) g.idle++;
+        else g.pending++;
+      }
+      document.getElementById("catSummaryTbody").innerHTML = Array.from(byCat.entries()).map(([c, g]) => `
+        <tr>
+          <td style="font-weight:600;">${escHtml(c)}</td>
+          <td>${g.count}</td>
+          <td>${g.qty}</td>
+          <td style="color:#047857;font-weight:600;">${g.inUse}</td>
+          <td>${g.idle}</td>
+          <td style="color:#b45309;font-weight:600;">${g.pending}</td>
+        </tr>
+      `).join("");
+
+      const notes = STATE.reconciliation_notes;
+      let notesHtml = "";
+      if (Array.isArray(notes)) {
+        notesHtml = "<ul style='margin:0;padding-left:18px;'>" + notes.map(n => `<li>${escHtml(typeof n === "string" ? n : JSON.stringify(n))}</li>`).join("") + "</ul>";
+      } else if (notes && typeof notes === "object") {
+        notesHtml = "<ul style='margin:0;padding-left:18px;'>" + Object.entries(notes).map(([k, v]) => `<li><b>${escHtml(k)}</b>: ${escHtml(typeof v === "string" ? v : JSON.stringify(v))}</li>`).join("") + "</ul>";
+      } else {
+        notesHtml = escHtml(notes || "已完成全部历史台账与采购清单去重合并对账。");
+      }
+      document.getElementById("reconNotesBox").innerHTML = notesHtml;
+
+      const logs = STATE.changelog || [];
+      document.getElementById("changelogBox").innerHTML = logs.length
+        ? logs.map(lg => `<div style="padding:6px 0;border-bottom:1px dashed #e2e8f0;">
+            <b>[${escHtml(lg.time)}] ${escHtml(lg.operator)}</b> · <span class="id-code">${escHtml(lg.id)}</span> ${escHtml(lg.action)}：${escHtml(lg.detail)}
+          </div>`).join("")
+        : `<div style="color:#94a3b8;">暂无在线修改记录，修改任意单元格后将自动记录在此。</div>`;
+    }
+
+    function scheduleUpdate(targetType, id, field, value, immediate = false) {
+      const key = `${targetType}:${id}:${field}`;
+      clearTimeout(DEBOUNCE_TIMERS[key]);
+      DEBOUNCE_TIMERS[key] = setTimeout(() => {
+        applyUpdate(targetType, id, { [field]: value });
+      }, immediate ? 20 : 450);
+    }
+
+    async function applyUpdate(targetType, id, fields) {
+      const list = targetType === "host" ? STATE.hosts : STATE.all_items;
+      const target = (list || []).find(x => x.id === id);
+      if (!target) return;
+
+      const operator = getOperator();
+      const ts = new Date().toLocaleString("zh-CN", { hour12: false });
+      Object.assign(target, fields, { updated_by: operator, updated_at: ts });
+      SESSION_EDITED_IDS.add(id);
+
+      const summary = Object.entries(fields).map(([k, v]) => `${k}→「${v || "空"}」`).join("；");
+      STATE.changelog = STATE.changelog || [];
+      STATE.changelog.unshift({
+        time: ts,
+        operator,
+        target_type: targetType,
+        id,
+        action: "编辑更新",
+        detail: summary
+      });
+      saveLocalBackup();
+      recomputeKpis();
+
+      if (LIVE_CONNECTED) {
+        try {
+          const resp = await fetch(API_BASE + "/api/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ target_type: targetType, id, fields, operator })
+          });
+          if (resp.ok) {
+            showToast(`✅ 已实时同步保存 ${id}`);
+            return;
+          }
+        } catch (e) {}
+      }
+      showToast(`💾 已保存 ${id}（可点击导出Excel或复制回执）`);
+    }
+
+    function openAddModal() {
+      document.getElementById("addModal").classList.add("open");
+    }
+    function closeAddModal() {
+      document.getElementById("addModal").classList.remove("open");
+    }
+
+    async function submitAddItem() {
+      const name = document.getElementById("new_name").value.trim();
+      if (!name) { alert("请填写设备名称"); return; }
+      const payload = {
+        category: document.getElementById("new_category").value,
+        name,
+        brand_model: document.getElementById("new_model").value.trim(),
+        quantity: Number(document.getElementById("new_qty").value || 1) || 1,
+        unit: document.getElementById("new_unit").value.trim() || "件",
+        assignee: document.getElementById("new_assignee").value.trim(),
+        location: document.getElementById("new_location").value.trim(),
+        status: document.getElementById("new_status").value,
+        spec: document.getElementById("new_spec").value.trim(),
+        notes: document.getElementById("new_notes").value.trim(),
+        operator: getOperator()
+      };
+
+      if (LIVE_CONNECTED) {
+        try {
+          const resp = await fetch(API_BASE + "/api/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (resp.ok) {
+            const res = await resp.json();
+            STATE.all_items.push(res.item);
+            SESSION_EDITED_IDS.add(res.item.id);
+            STATE.changelog.unshift({
+              time: res.updated_at,
+              operator: payload.operator,
+              target_type: "item",
+              id: res.item.id,
+              action: "新增设备",
+              detail: payload.name
+            });
+            closeAddModal();
+            refreshAllViews();
+            showToast(`✅ 已新增设备 ${res.item.id}`);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // Offline / static fallback
+      let maxNum = 148;
+      for (const it of STATE.all_items) {
+        const m = String(it.id || "").match(/ZNKJ-(\d+)/);
+        if (m) maxNum = Math.max(maxNum, Number(m[1]));
+      }
+      const newId = "ZNKJ-" + String(maxNum + 1).padStart(3, "0");
+      const ts = new Date().toLocaleString("zh-CN", { hour12: false });
+      const item = Object.assign({ id: newId, purchase_or_source: "在线新增", needs_update_reason: "", updated_by: payload.operator, updated_at: ts }, payload);
+      STATE.all_items.push(item);
+      SESSION_EDITED_IDS.add(newId);
+      STATE.changelog.unshift({ time: ts, operator: payload.operator, target_type: "item", id: newId, action: "新增设备", detail: name });
+      saveLocalBackup();
+      closeAddModal();
+      refreshAllViews();
+      showToast(`💾 已新增设备 ${newId}`);
+    }
+
+    function crc32Bytes(u8) {
+      if (!window._crcTable) {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        window._crcTable = t;
+      }
+      let crc = 0 ^ (-1);
+      for (let i = 0; i < u8.length; i++) crc = (crc >>> 8) ^ window._crcTable[(crc ^ u8[i]) & 0xFF];
+      return (crc ^ (-1)) >>> 0;
+    }
+
+    function makeStoreZip(files) {
+      const enc = new TextEncoder();
+      const localParts = [], centralParts = [];
+      let offset = 0;
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = (f.data instanceof Uint8Array) ? f.data : enc.encode(f.data);
+        const crc = crc32Bytes(dataBytes);
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+        localParts.push(lh, dataBytes);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centralParts.push(ch);
+        offset += lh.length + dataBytes.length;
+      }
+      const cdSize = centralParts.reduce((a, b) => a + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...localParts, ...centralParts, eocd], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+    }
+
+    function colName(n) {
+      let s = "";
+      while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+      return s;
+    }
+
+    function buildSheetXml(rows) {
+      const xmlEsc = s => String(s == null ? "" : s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      let out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+      for (let r = 0; r < rows.length; r++) {
+        out += `<row r="${r+1}">`;
+        const row = rows[r];
+        for (let c = 0; c < row.length; c++) {
+          const ref = colName(c + 1) + (r + 1);
+          const v = row[c];
+          if (typeof v === "number" && Number.isFinite(v)) {
+            out += `<c r="${ref}" t="n"><v>${v}</v></c>`;
+          } else {
+            out += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+          }
+        }
+        out += "</row>";
+      }
+      return out + "</sheetData></worksheet>";
+    }
+
+    function exportExcelClient() {
+      if (LIVE_CONNECTED) {
+        window.location.href = API_BASE + "/api/export.xlsx";
+        return;
+      }
+      const s1 = [["设备编号","设备类别","设备名称","品牌型号","配置/SN","数量","单位","使用人","存放位置","使用状态","来源/批次","待核对事项","备注","最后更新人","最后更新时间"]];
+      for (const it of (STATE.all_items || [])) {
+        s1.push([it.id,it.category,it.name,it.brand_model,it.spec,Number(it.quantity||1)||1,it.unit,it.assignee,it.location,it.status,it.purchase_or_source,it.needs_update_reason,it.notes,it.updated_by,it.updated_at]);
+      }
+      const s2 = [["主机编号","主机名称","配置规格","使用人","存放位置","使用状态","备注","最后更新人","最后更新时间"]];
+      for (const h of (STATE.hosts || [])) {
+        s2.push([h.id,h.name,h.specs,h.assignee,h.location,h.status,h.notes,h.updated_by,h.updated_at]);
+      }
+      const s3 = [["时间","填写人","对象类型","编号","动作","修改详情"]];
+      for (const lg of (STATE.changelog || [])) {
+        s3.push([lg.time,lg.operator,lg.target_type,lg.id,lg.action,lg.detail]);
+      }
+      const files = [
+        { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
+        { name: "_rels/.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+        { name: "xl/workbook.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="设备总台账_在线最新" sheetId="1" r:id="rId1"/><sheet name="主机使用明细" sheetId="2" r:id="rId2"/><sheet name="在线协同修改记录" sheetId="3" r:id="rId3"/></sheets></workbook>' },
+        { name: "xl/_rels/workbook.xml.rels", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>' },
+        { name: "xl/worksheets/sheet1.xml", data: buildSheetXml(s1) },
+        { name: "xl/worksheets/sheet2.xml", data: buildSheetXml(s2) },
+        { name: "xl/worksheets/sheet3.xml", data: buildSheetXml(s3) }
+      ];
+      const blob = makeStoreZip(files);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "智能空间组_设备统计汇总表_在线导出.xlsx";
+      a.click();
+      showToast("📥 已导出标准 .xlsx 文件（可直接导入腾讯文档或Excel打开）");
+    }
+
+    function submitCloudIssue() {
+      const op = getOperator();
+      const logs = (STATE.changelog || []).slice(0, 25);
+      const editedItems = (STATE.all_items || []).filter(x => SESSION_EDITED_IDS.has(x.id));
+      const title = `[设备台账更新] ${op} 提交了 ${editedItems.length || logs.length} 项更新`;
+      const body = [
+        `### 填写人：${op}`,
+        `提交时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`,
+        "",
+        "#### 变更摘要",
+        ...(logs.length ? logs.map(l => `- **${l.id}** (${l.action})：${l.detail}`) : ["- 核对无误"]),
+        "",
+        "```json",
+        JSON.stringify({ operator: op, updated_items: editedItems }, null, 2),
+        "```"
+      ].join("\n");
+      const url = `https://github.com/L22000011/znkj-equipment-register/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      window.open(url, "_blank");
+    }
+
+    function exportCsvClient() {
+      if (LIVE_CONNECTED) {
+        window.location.href = API_BASE + "/api/export.csv";
+        return;
+      }
+      const cols = ["设备编号","设备类别","设备名称","品牌型号","配置/SN","数量","单位","使用人","存放位置","使用状态","来源/批次","待核对事项","备注","最后更新人","最后更新时间"];
+      const csvCell = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+      const lines = [cols.map(csvCell).join(",")];
+      for (const it of (STATE.all_items || [])) {
+        lines.push([it.id,it.category,it.name,it.brand_model,it.spec,it.quantity,it.unit,it.assignee,it.location,it.status,it.purchase_or_source,it.needs_update_reason,it.notes,it.updated_by,it.updated_at].map(csvCell).join(","));
+      }
+      const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "智能空间组_设备统计在线导出.csv";
+      a.click();
+    }
+
+    function copyWechatReceipt() {
+      const logs = (STATE.changelog || []).slice(0, 20);
+      const op = getOperator();
+      const text = logs.length
+        ? `【智能空间组·设备台账在线更新回执】\n填写人：${op}\n` + logs.map(l => `- ${l.id} (${l.action})：${l.detail}`).join("\n")
+        : `【智能空间组·设备台账核对回执】\n填写人：${op}\n已核对名下设备信息无误。`;
+      navigator.clipboard.writeText(text).then(() => showToast("📋 已复制变更回执，可直接粘贴至微信群！"));
+    }
+
+    function refreshAllViews() {
+      populateCategoryDropdown();
+      recomputeKpis();
+      renderItemsTable();
+    }
+
+    // Init
+    (function init() {
+      const savedOp = localStorage.getItem(OPERATOR_KEY);
+      if (savedOp) document.getElementById("operatorInput").value = savedOp;
+      refreshAllViews();
+      detectLiveBackend();
+    })();
+  </script>
+</body>
+</html>
